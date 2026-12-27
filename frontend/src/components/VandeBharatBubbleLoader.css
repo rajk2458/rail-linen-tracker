@@ -146,7 +146,7 @@
     transparent 2px,
     transparent 320px
   );
-  animation: vb-masts-left 2.2s linear infinite;
+  animation: vb-masts-left 4.8s linear infinite;
   will-change: transform;
 }
 
@@ -173,20 +173,20 @@
 .vb-train-runner {
   position: relative;
   z-index: 2;
-  width: min(84vw, 760px);
-  aspect-ratio: 920 / 198;
-  /* Starts clearly centered on load, cruises smoothly left → right */
-  animation: vb-train-glide 4.4s cubic-bezier(0.32, 0.04, 0.68, 0.96) infinite;
-  animation-delay: -2.0s;
+  width: min(105vw, 1180px);
+  aspect-ratio: 1656 / 198;
+  /* Slow, smooth majestic left → right cruise starting visibly centered */
+  animation: vb-train-glide 10.5s linear infinite;
+  animation-delay: -5.2s;
   will-change: transform;
 }
 
 @keyframes vb-train-glide {
   0% {
-    transform: translate3d(-118%, 0, 0);
+    transform: translate3d(-112%, 0, 0);
   }
   100% {
-    transform: translate3d(118%, 0, 0);
+    transform: translate3d(112%, 0, 0);
   }
 }
 
@@ -197,7 +197,7 @@
   height: 100%;
   display: block;
   filter: drop-shadow(0 12px 24px rgba(18, 34, 96, 0.28));
-  animation: vb-suspension-bob 0.7s ease-in-out infinite alternate;
+  animation: vb-suspension-bob 1.2s ease-in-out infinite alternate;
 }
 
 @keyframes vb-suspension-bob {
@@ -345,7 +345,7 @@
 
 /* Rotating wheels + subtle headlight & pantograph glint */
 .vb-wheel {
-  animation: vb-wheel-spin 0.42s linear infinite;
+  animation: vb-wheel-spin 0.95s linear infinite;
 }
 
 @keyframes vb-wheel-spin {
@@ -355,7 +355,7 @@
 }
 
 .vb-headlight-beam {
-  animation: vb-beam-shimmer 1.8s ease-in-out infinite alternate;
+  animation: vb-beam-shimmer 2.2s ease-in-out infinite alternate;
 }
 
 @keyframes vb-beam-shimmer {
@@ -368,7 +368,7 @@
 }
 
 .vb-panto-spark {
-  animation: vb-spark 1.9s ease-in-out infinite;
+  animation: vb-spark 2.4s ease-in-out infinite;
 }
 
 @keyframes vb-spark {
@@ -392,7 +392,7 @@
   z-index: 1;
   width: 100%;
   height: 14px;
-  margin-top: calc(-10px - min(84vw, 760px) * 18 / 920);
+  margin-top: calc(-10px - min(105vw, 1180px) * 18 / 1656);
   overflow: hidden;
   pointer-events: none;
 }
@@ -427,7 +427,7 @@
     transparent 18px,
     transparent 42px
   );
-  animation: vb-scroll-left 0.55s linear infinite;
+  animation: vb-scroll-left 1.25s linear infinite;
   will-change: transform;
 }
 
@@ -516,12 +516,12 @@
     min-height: 160px;
   }
   .vb-train-runner {
-    width: min(108vw, 460px);
-    animation-duration: 3.8s;
-    animation-delay: -1.6s;
+    width: min(190vw, 760px);
+    animation-duration: 9.0s;
+    animation-delay: -4.2s;
   }
   .vb-railbed {
-    margin-top: calc(-10px - min(108vw, 460px) * 18 / 920);
+    margin-top: calc(-10px - min(190vw, 760px) * 18 / 1656);
   }
   .vb-loader__hint {
     display: none;
