@@ -1,4 +1,4 @@
-export type AppView = 'home' | 'dashboard';
+export type AppView = 'home' | 'dashboard' | 'info' | 'report';
 
 export type LinenStatus = 'unassigned' | 'issued' | 'due_soon' | 'returned' | 'missing';
 
@@ -47,9 +47,35 @@ export interface StationStop {
 export interface ActivityLog {
   id: string;
   timestamp: string;
-  type: 'scan_issue' | 'scan_return' | 'alert' | 'missing' | 'sync' | 'sms';
+  type: 'scan_issue' | 'scan_return' | 'alert' | 'missing' | 'sync' | 'sms' | 'report';
   message: string;
   berthNo?: string;
+  synced: boolean;
+}
+
+export type ComplaintCategory =
+  | 'Missing Linen'
+  | 'Tampered Tag'
+  | 'Damaged Item'
+  | 'Passenger Dispute'
+  | 'Laundry Shortfall'
+  | 'Other';
+
+export type ComplaintSeverity = 'low' | 'medium' | 'high';
+
+export interface ComplaintReport {
+  id: string;
+  ticketId: string;
+  trainNo: string;
+  coach: string;
+  berthNo: string;
+  category: ComplaintCategory;
+  items: string[];
+  severity: ComplaintSeverity;
+  description: string;
+  staffCode: string;
+  timestamp: string;
+  status: 'open' | 'resolved';
   synced: boolean;
 }
 
