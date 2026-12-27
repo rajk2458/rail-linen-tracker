@@ -4,9 +4,14 @@ import './HeroSection.css';
 interface HeroSectionProps {
   onOpenDashboard: () => void;
   onOpenScanner: () => void;
+  onOpenInfo: () => void;
 }
 
-export default function HeroSection({ onOpenDashboard, onOpenScanner }: HeroSectionProps) {
+export default function HeroSection({
+  onOpenDashboard,
+  onOpenScanner,
+  onOpenInfo,
+}: HeroSectionProps) {
   return (
     <section className="hero">
       <div className="container hero__content">
@@ -22,7 +27,7 @@ export default function HeroSection({ onOpenDashboard, onOpenScanner }: HeroSect
 
           <h1 className="hero__title">Smart Linen. Zero Theft.</h1>
           <p className="hero__subtitle">
-            Real-time QR &amp; RFID asset control built for Vande Bharat &amp; AC coaches.
+            Real-time QR &amp; RFID asset control for Indian Railways AC coaches.
           </p>
 
           <div className="hero__cta">
@@ -44,28 +49,14 @@ export default function HeroSection({ onOpenDashboard, onOpenScanner }: HeroSect
               <QrCode size={16} />
               Scan QR
             </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Clean floating KPI glass pills */}
-      <div className="container hero__metrics-wrap">
-        <div className="hero__metrics">
-          <div className="hero__metric">
-            <span className="hero__metric-val">1.27 Cr</span>
-            <span className="hero__metric-label">Items Lost</span>
-          </div>
-          <div className="hero__metric">
-            <span className="hero__metric-val">₹104.5 Cr</span>
-            <span className="hero__metric-label">4-Year Loss</span>
-          </div>
-          <div className="hero__metric">
-            <span className="hero__metric-val">67%</span>
-            <span className="hero__metric-label">Top 10 Zones</span>
-          </div>
-          <div className="hero__metric">
-            <span className="hero__metric-val">₹73 Cr</span>
-            <span className="hero__metric-label">Potential Save</span>
+            <button
+              type="button"
+              id="hero-open-info-btn"
+              className="btn btn-ghost"
+              onClick={onOpenInfo}
+            >
+              View Info →
+            </button>
           </div>
         </div>
       </div>
