@@ -278,6 +278,15 @@ export default function App() {
 
   return (
     <div className="app">
+      <div className="app-backdrop" aria-hidden="true">
+        <img
+          src="/images/vande-bharat-glass.jpg"
+          alt=""
+          className="app-backdrop__img"
+        />
+        <div className="app-backdrop__veil" />
+      </div>
+
       {showLoader && (
         <VandeBharatBubbleLoader
           isReplay={isReplay}
