@@ -9,6 +9,7 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
+  min-width: 0;
 }
 
 .dash__header {
@@ -55,6 +56,8 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .panel__head-sm {
@@ -226,9 +229,10 @@
 /* Workspace grid */
 .workspace-grid {
   display: grid;
-  grid-template-columns: 1.35fr 0.85fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
   gap: 18px;
   align-items: start;
+  min-width: 0;
 }
 
 .berths-panel__head {
@@ -260,6 +264,7 @@
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
+  min-width: 0;
 }
 
 .search-box input {
@@ -268,6 +273,7 @@
   outline: none;
   font-size: 0.84rem;
   width: 150px;
+  min-width: 0;
   color: var(--text-primary);
 }
 
@@ -276,6 +282,8 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 16px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .filter-pill {
@@ -300,8 +308,9 @@
 
 .berth-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  min-width: 0;
 }
 
 .berth-card {
@@ -315,6 +324,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+  min-width: 0;
   transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
 }
 
@@ -563,8 +573,9 @@
 /* Bottom grid */
 .bottom-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 18px;
+  min-width: 0;
 }
 
 .log-list {
@@ -578,7 +589,7 @@
 
 .log-item {
   display: grid;
-  grid-template-columns: 48px 1fr auto;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
@@ -586,6 +597,7 @@
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid var(--border-subtle);
   font-size: 0.82rem;
+  min-width: 0;
 }
 
 .log-item__time {
@@ -595,10 +607,14 @@
 
 .log-item__msg {
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .hotspot-table-wrap {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .hotspot-table {
@@ -631,28 +647,116 @@
 @media (max-width: 1080px) {
   .workspace-grid,
   .bottom-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .inspector {
     position: static;
   }
   .route-stops {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 780px) {
   .kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .berth-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .dash {
+    padding-top: calc(60px + 18px);
+    padding-bottom: 32px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .dash__header-actions {
+    width: 100%;
+  }
+  .dash__header-actions .btn {
+    flex: 1;
+    min-height: 42px;
+  }
+  .search-box {
+    width: 100%;
+  }
+  .search-box input {
+    width: 100%;
+    font-size: 16px;
+  }
+  .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-pill {
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+  .check-row {
+    min-height: 50px;
+  }
+  .inspector__actions .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+  .rfid-preview__grid {
+    grid-template-columns: 1fr;
+  }
+  .hotspot-table {
+    min-width: 460px;
   }
 }
 
 @media (max-width: 520px) {
-  .route-stops,
-  .berth-grid {
+  .route-stops {
     grid-template-columns: 1fr;
+  }
+  .kpi-card {
+    padding: 14px;
+  }
+  .kpi-card__val {
+    font-size: 1.55rem;
+  }
+  .kpi-card__hint {
+    font-size: 0.7rem;
+  }
+  .berth-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .berth-card {
+    padding: 11px;
+  }
+  .berth-card__foot {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .inspector__meta {
+    grid-template-columns: 1fr;
+  }
+  .log-item {
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+  }
+  .log-item__time {
+    grid-column: 1 / 2;
+  }
+  .log-item .badge {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+  }
+  .log-item__msg {
+    grid-column: 1 / -1;
   }
 }
