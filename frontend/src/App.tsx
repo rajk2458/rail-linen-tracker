@@ -4,15 +4,25 @@ import ArchitectureSection from './components/ArchitectureSection';
 import Dashboard from './components/Dashboard';
 import Footer from './components/Footer';
 import HeroSection from './components/HeroSection';
+import InfoPage from './components/InfoPage';
 import Navbar from './components/Navbar';
 import QrScannerModal from './components/QrScannerModal';
+import ReportSection from './components/ReportSection';
 import VandeBharatBubbleLoader from './components/VandeBharatBubbleLoader';
-import { INITIAL_BERTHS, INITIAL_LOGS, ROUTE_STOPS } from './data/mockData';
-import type { ActivityLog, AppView, BerthRecord, LinenItemsChecklist, ToastMessage } from './types';
+import { INITIAL_BERTHS, INITIAL_LOGS, INITIAL_REPORTS, ROUTE_STOPS } from './data/mockData';
+import type {
+  ActivityLog,
+  AppView,
+  BerthRecord,
+  ComplaintReport,
+  LinenItemsChecklist,
+  ToastMessage,
+} from './types';
 import './App.css';
 
 const STORAGE_KEY_BERTHS = 'raillinen_berths_v1';
 const STORAGE_KEY_LOGS = 'raillinen_logs_v1';
+const STORAGE_KEY_REPORTS = 'raillinen_reports_v1';
 
 function nowTime() {
   const d = new Date();
@@ -21,7 +31,6 @@ function nowTime() {
 
 export default function App() {
   const [showLoader, setShowLoader] = useState(true);
-  const [isReplay, setIsReplay] = useState(false);
   const [activeView, setActiveView] = useState<AppView>('home');
   const [isOffline, setIsOffline] = useState(true);
   const [activeStationCode, setActiveStationCode] = useState('CNB');
@@ -47,14 +56,29 @@ export default function App() {
     }
   });
 
+  const [reports, setReports] = useState<ComplaintReport[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_REPORTS);
+      return saved ? (JSON.parse(saved) as ComplaintReport[]) : INITIAL_REPORTS;
+    } catch {
+      return INITIAL_REPORTS;
+    }
+  });
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_BERTHS, JSON.stringify(berths));
       localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+      localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(reports));
     } catch {
       // Ignore storage quota issues
     }
-  }, [berths, logs]);
+  }, [berths, logs, reports]);
+
+  const navigate = useCallback((view: AppView) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const pushToast = useCallback((tone: ToastMessage['tone'], title: string, detail?: string) => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -120,7 +144,7 @@ export default function App() {
       `Assigned to ${target.berthNo}`,
       isOffline ? 'Saved locally — queued for sync.' : 'Synced to Railways cloud.'
     );
-    setActiveView('dashboard');
+    navigate('dashboard');
   };
 
   const handleMarkReturned = (berthId: string) => {
@@ -235,20 +259,67 @@ export default function App() {
     );
   };
 
+  const handleAddReport = (
+    payload: Omit<ComplaintReport, 'id' | 'ticketId' | 'timestamp' | 'status' | 'synced'>
+  ) => {
+    const ticketNum = 1042 + reports.length;
+    const next: ComplaintReport = {
+      ...payload,
+      id: `rep-${Date.now()}`,
+      ticketId: `RL-RPT-${ticketNum}`,
+      timestamp: nowTime(),
+      status: 'open',
+      synced: !isOffline,
+    };
+
+    setReports((prev) => [next, ...prev]);
+    addLog(
+      'report',
+      `Complaint ${next.ticketId}: ${next.category} at ${next.coach}/${next.berthNo}`,
+      next.berthNo
+    );
+    pushToast(
+      'ok',
+      `Complaint ${next.ticketId} saved`,
+      isOffline ? 'Stored offline — ready to sync later.' : 'Submitted to Railways control.'
+    );
+  };
+
+  const handleToggleResolveReport = (reportId: string) => {
+    setReports((prev) =>
+      prev.map((r) =>
+        r.id === reportId
+          ? { ...r, status: r.status === 'resolved' ? 'open' : 'resolved' }
+          : r
+      )
+    );
+  };
+
+  const handleDeleteReport = (reportId: string) => {
+    setReports((prev) => prev.filter((r) => r.id !== reportId));
+    pushToast('info', 'Complaint removed', 'Ticket deleted from local queue.');
+  };
+
   const handleSyncQueue = () => {
-    const pendingEvents = logs.filter((l) => !l.synced).length;
+    const pendingLogs = logs.filter((l) => !l.synced).length;
+    const pendingReports = reports.filter((r) => !r.synced).length;
+    const total = pendingLogs + pendingReports;
+
     setBerths((prev) => prev.map((b) => ({ ...b, pendingSync: false })));
-    setLogs((prev) => [
-      {
-        id: `log-${Date.now()}-${Math.random()}`,
-        timestamp: nowTime(),
-        type: 'sync' as const,
-        message: `Synced ${pendingEvents} offline event(s) to central Railways server`,
-        synced: true,
-      },
-      ...prev.map((l) => ({ ...l, synced: true })),
-    ].slice(0, 40));
-    pushToast('ok', 'Offline queue synced', `${pendingEvents} pending event(s) uploaded.`);
+    setReports((prev) => prev.map((r) => ({ ...r, synced: true })));
+    setLogs((prev) =>
+      [
+        {
+          id: `log-${Date.now()}-${Math.random()}`,
+          timestamp: nowTime(),
+          type: 'sync' as const,
+          message: `Synced ${total} offline event(s) & report(s) to central Railways server`,
+          synced: true,
+        },
+        ...prev.map((l) => ({ ...l, synced: true })),
+      ].slice(0, 40)
+    );
+    pushToast('ok', 'Offline queue synced', `${total} pending item(s) uploaded.`);
   };
 
   const handleToggleOffline = () => {
@@ -258,8 +329,8 @@ export default function App() {
         next ? 'warn' : 'ok',
         next ? 'Offline GPS mode active' : 'Back online',
         next
-          ? 'Scans & geofence alerts continue locally without network.'
-          : 'You can now sync queued offline events.'
+          ? 'Scans, alerts & reports continue locally without network.'
+          : 'You can now sync queued offline items.'
       );
       return next;
     });
@@ -268,13 +339,16 @@ export default function App() {
   const handleResetDemo = () => {
     setBerths(INITIAL_BERTHS);
     setLogs(INITIAL_LOGS);
+    setReports(INITIAL_REPORTS);
     setActiveStationCode('CNB');
     localStorage.removeItem(STORAGE_KEY_BERTHS);
     localStorage.removeItem(STORAGE_KEY_LOGS);
-    pushToast('info', 'Demo data reset', 'Coach B2 restored to initial trip state.');
+    localStorage.removeItem(STORAGE_KEY_REPORTS);
+    pushToast('info', 'Data reset', 'Coach B2 restored to initial state.');
   };
 
   const pendingSyncCount = logs.filter((l) => !l.synced).length;
+  const openReportCount = reports.filter((r) => r.status === 'open').length;
 
   return (
     <div className="app">
@@ -288,49 +362,36 @@ export default function App() {
       </div>
 
       {showLoader && (
-        <VandeBharatBubbleLoader
-          isReplay={isReplay}
-          onComplete={() => {
-            setShowLoader(false);
-            setIsReplay(false);
-          }}
-        />
+        <VandeBharatBubbleLoader onComplete={() => setShowLoader(false)} />
       )}
 
       <Navbar
         activeView={activeView}
-        onChangeView={(view) => {
-          setActiveView(view);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onChangeView={navigate}
         onOpenScanner={() => handleOpenScanner()}
-        onReplayLoader={() => {
-          setIsReplay(true);
-          setShowLoader(true);
-        }}
         isOffline={isOffline}
         onToggleOffline={handleToggleOffline}
         pendingSyncCount={pendingSyncCount}
+        openReportCount={openReportCount}
       />
 
-      {activeView === 'home' ? (
+      {activeView === 'home' && (
         <>
           <HeroSection
-            onOpenDashboard={() => {
-              setActiveView('dashboard');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onOpenDashboard={() => navigate('dashboard')}
             onOpenScanner={() => handleOpenScanner()}
+            onOpenInfo={() => navigate('info')}
           />
           <ArchitectureSection
-            onOpenDashboard={() => {
-              setActiveView('dashboard');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onOpenDashboard={() => navigate('dashboard')}
             onOpenScanner={() => handleOpenScanner()}
+            onOpenInfo={() => navigate('info')}
+            onOpenReport={() => navigate('report')}
           />
         </>
-      ) : (
+      )}
+
+      {activeView === 'dashboard' && (
         <Dashboard
           berths={berths}
           logs={logs}
@@ -341,21 +402,31 @@ export default function App() {
           onMarkReturned={handleMarkReturned}
           onFlagMissing={handleFlagMissing}
           onOpenScannerForBerth={handleOpenScanner}
+          onOpenReport={() => navigate('report')}
           onSyncQueue={handleSyncQueue}
           onResetDemo={handleResetDemo}
         />
       )}
 
-      <Footer
-        onNavigateDashboard={() => {
-          setActiveView('dashboard');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onReplayLoader={() => {
-          setIsReplay(true);
-          setShowLoader(true);
-        }}
-      />
+      {activeView === 'info' && (
+        <InfoPage
+          onOpenDashboard={() => navigate('dashboard')}
+          onOpenScanner={() => handleOpenScanner()}
+        />
+      )}
+
+      {activeView === 'report' && (
+        <ReportSection
+          berths={berths}
+          reports={reports}
+          isOffline={isOffline}
+          onAddReport={handleAddReport}
+          onToggleResolve={handleToggleResolveReport}
+          onDeleteReport={handleDeleteReport}
+        />
+      )}
+
+      <Footer onNavigate={navigate} />
 
       <QrScannerModal
         isOpen={scannerOpen}
@@ -366,7 +437,6 @@ export default function App() {
         onQuickReturn={handleMarkReturned}
       />
 
-      {/* Toast stack */}
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast toast--${t.tone}`}>
