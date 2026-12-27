@@ -260,6 +260,51 @@ app.get('/api/logs', (_req, res) => {
   res.json({ logs: store.logs });
 });
 
+// 8. List staff complaint reports
+app.get('/api/reports', (_req, res) => {
+  const store = readStore();
+  res.json({ reports: store.reports || [] });
+});
+
+// 9. Register a new staff complaint report
+app.post('/api/reports', (req, res) => {
+  const { trainNo, coach, berthNo, category, items, severity, description, staffCode } = req.body || {};
+  if (!description || !category) {
+    return res.status(400).json({ error: 'category and description are required.' });
+  }
+
+  const store = readStore();
+  store.reports = store.reports || [];
+  const report = {
+    id: `rep-${Date.now()}`,
+    ticketId: `RL-RPT-${1042 + store.reports.length}`,
+    trainNo: trainNo || '22436',
+    coach: coach || 'B2',
+    berthNo: berthNo || 'General',
+    category,
+    items: Array.isArray(items) ? items : [],
+    severity: severity || 'medium',
+    description: String(description).trim(),
+    staffCode: staffCode || 'STAFF',
+    timestamp: nowTime(),
+    status: 'open',
+    synced: true,
+  };
+
+  store.reports.unshift(report);
+  store.logs.unshift({
+    id: `log-${Date.now()}`,
+    timestamp: nowTime(),
+    type: 'report',
+    message: `Complaint ${report.ticketId}: ${report.category} at ${report.coach}/${report.berthNo}`,
+    berthNo: report.berthNo,
+    synced: true,
+  });
+
+  writeStore(store);
+  res.status(201).json({ ok: true, report });
+});
+
 app.listen(PORT, () => {
   console.log(`RailLinen API running on http://localhost:${PORT}`);
 });
