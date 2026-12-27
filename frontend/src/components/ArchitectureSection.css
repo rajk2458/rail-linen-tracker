@@ -253,10 +253,30 @@
 
 @media (max-width: 640px) {
   .section {
-    padding: 60px 0;
+    padding: 52px 0;
+  }
+  .section__head {
+    margin-bottom: 28px;
   }
   .steps-grid,
   .pillars {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .step-card {
+    padding: 18px;
+  }
+  .hybrid-media__caption {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.66rem;
+    text-align: center;
+  }
+  .hybrid-actions {
+    flex-direction: column;
+  }
+  .hybrid-actions .btn {
+    width: 100%;
+    min-height: 46px;
   }
 }
