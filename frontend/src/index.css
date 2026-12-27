@@ -1,50 +1,62 @@
 /* ==========================================================================
-   RailLinen Design System — Indian Railways / Vande Bharat Theme
-   Palette: Deep midnight slate, crisp studio white, royal blue, subtle saffron
+   RailLinen Glassmorphism Design System
+   Palette: Luminous periwinkle-lavender, frosted white glass, cobalt, coral (#FF542E)
    ========================================================================== */
 
 :root {
-  /* Surfaces */
-  --bg-canvas: #070c14;
-  --bg-surface: #0d1522;
-  --bg-surface-elevated: #121d2f;
-  --bg-surface-hover: #17253b;
-  --bg-glass: rgba(9, 15, 26, 0.78);
+  /* Atmospheric lavender-periwinkle canvas */
+  --bg-canvas: #96a0eb;
+  --bg-gradient: linear-gradient(135deg, #8794e8 0%, #9fa3ee 48%, #c3c4f8 100%);
 
-  /* Text */
-  --text-primary: #f3f6fb;
-  --text-secondary: #a7b4c8;
-  --text-muted: #6c7d96;
-  --text-inverse: #070c14;
+  /* Frosted Glass Surfaces */
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.22) 100%);
+  --glass-bg-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.36) 100%);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.26);
+  --glass-white: rgba(255, 255, 255, 0.88);
+  --glass-blur: blur(26px) saturate(165%);
+  --glass-blur-sm: blur(16px) saturate(150%);
 
-  /* Brand — Vande Bharat Royal Blue & Subtle Saffron */
-  --brand-blue: #2d7ff9;
-  --brand-blue-hover: #4993ff;
-  --brand-blue-soft: rgba(45, 127, 249, 0.14);
-  --brand-navy: #0f3a7a;
-  --brand-saffron: #ff7a29;
-  --brand-saffron-soft: rgba(255, 122, 41, 0.14);
+  /* Borders & Specular Highlights */
+  --border-glass: rgba(255, 255, 255, 0.58);
+  --border-glass-soft: rgba(255, 255, 255, 0.36);
+  --border-dark-soft: rgba(29, 36, 77, 0.1);
 
-  /* Semantic */
-  --status-ok: #19c37d;
-  --status-ok-soft: rgba(25, 195, 125, 0.14);
-  --status-warn: #f5a623;
-  --status-warn-soft: rgba(245, 166, 35, 0.14);
-  --status-danger: #f05252;
-  --status-danger-soft: rgba(240, 82, 82, 0.14);
+  /* High-Contrast Indigo Typography */
+  --text-primary: #171c3d;
+  --text-secondary: #39416e;
+  --text-muted: #555e8a;
+  --text-on-accent: #ffffff;
 
-  /* Borders & shadows */
-  --border-subtle: rgba(167, 180, 200, 0.12);
-  --border-strong: rgba(167, 180, 200, 0.22);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+  /* Brand Accents — Echoing reference coral play button & Vande Bharat cobalt */
+  --accent-coral: #ff542e;
+  --accent-coral-hover: #ff6947;
+  --accent-coral-soft: rgba(255, 84, 46, 0.16);
+  --accent-cobalt: #3c62f5;
+  --accent-cobalt-soft: rgba(60, 98, 245, 0.15);
+  --accent-rose: #e666a9;
 
-  /* Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  /* Semantic Status Colors (readable on light frosted glass) */
+  --status-ok: #059669;
+  --status-ok-soft: rgba(16, 185, 129, 0.18);
+  --status-ok-text: #046c4e;
+  --status-warn: #d97706;
+  --status-warn-soft: rgba(245, 158, 11, 0.22);
+  --status-warn-text: #92400e;
+  --status-danger: #dc2626;
+  --status-danger-soft: rgba(239, 68, 68, 0.18);
+  --status-danger-text: #991b1b;
+
+  /* Floating Glass Shadows */
+  --shadow-glass: 0 22px 54px rgba(42, 48, 122, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow-glass-sm: 0 10px 26px rgba(42, 48, 122, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shadow-orb: 0 8px 20px rgba(42, 48, 122, 0.16);
+  --shadow-coral: 0 10px 24px rgba(255, 84, 46, 0.34);
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
   --radius-pill: 999px;
 
   /* Fonts */
@@ -54,7 +66,7 @@
 
   /* Layout */
   --max-width: 1240px;
-  --nav-height: 70px;
+  --nav-height: 76px;
 }
 
 *,
@@ -67,7 +79,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-canvas);
+  background: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -79,9 +91,9 @@ html {
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: var(--bg-canvas);
+  background: var(--bg-gradient);
   color: var(--text-primary);
-  line-height: 1.55;
+  line-height: 1.5;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
@@ -105,6 +117,15 @@ button {
   border: none;
 }
 
+button:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent-cobalt);
+  outline-offset: 2px;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -121,56 +142,62 @@ a {
   padding: 0 24px;
 }
 
-/* Reusable buttons */
+/* Buttons — tactile glass & coral pills */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  padding: 11px 20px;
-  border-radius: var(--radius-md);
-  transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  padding: 11px 22px;
+  border-radius: var(--radius-pill);
+  transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   white-space: nowrap;
 }
 
 .btn:active {
-  transform: translateY(1px) scale(0.99);
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-primary {
-  background: var(--brand-blue);
+  background: linear-gradient(135deg, #ff6440 0%, #ff4720 100%);
   color: #ffffff;
-  box-shadow: 0 6px 20px rgba(45, 127, 249, 0.28);
+  box-shadow: var(--shadow-coral);
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
-.btn-primary:hover {
-  background: var(--brand-blue-hover);
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ff7452 0%, #ff542e 100%);
   transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(45, 127, 249, 0.36);
+  box-shadow: 0 14px 28px rgba(255, 84, 46, 0.42);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--glass-white);
   color: var(--text-primary);
-  border: 1px solid var(--border-strong);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-orb);
 }
 
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.32);
+.btn-secondary:hover:not(:disabled) {
+  background: #ffffff;
   transform: translateY(-1px);
 }
 
 .btn-saffron {
-  background: var(--brand-saffron);
+  background: linear-gradient(135deg, #ff6440 0%, #e64266 100%);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(255, 122, 41, 0.28);
+  box-shadow: 0 8px 20px rgba(230, 66, 102, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.32);
 }
 
-.btn-saffron:hover {
-  background: #ff8c47;
+.btn-saffron:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
@@ -181,73 +208,73 @@ a {
 
 .btn-ghost:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .btn-sm {
-  font-size: 0.82rem;
-  padding: 7px 13px;
-  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  padding: 8px 15px;
 }
 
 /* Status pills */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.45);
 }
 
 .badge-ok {
   background: var(--status-ok-soft);
-  color: #4ee3a3;
+  color: var(--status-ok-text);
 }
 
 .badge-warn {
   background: var(--status-warn-soft);
-  color: #ffc55a;
+  color: var(--status-warn-text);
 }
 
 .badge-danger {
   background: var(--status-danger-soft);
-  color: #ff8585;
+  color: var(--status-danger-text);
 }
 
 .badge-blue {
-  background: var(--brand-blue-soft);
-  color: #7ab3ff;
+  background: var(--accent-cobalt-soft);
+  color: #1e3a8a;
 }
 
 .badge-neutral {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.45);
   color: var(--text-secondary);
 }
 
-/* Custom scrollbar */
+/* Subtle glass scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-canvas);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #243248;
-  border-radius: 4px;
+  background: rgba(57, 65, 110, 0.28);
+  border-radius: 99px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334663;
+  background: rgba(57, 65, 110, 0.42);
 }
 
 @media (max-width: 640px) {
   .container {
-    padding: 0 16px;
+    padding: 0 14px;
   }
 }
