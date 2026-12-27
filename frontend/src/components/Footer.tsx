@@ -9,9 +9,7 @@ export default function Footer({ onNavigateDashboard, onReplayLoader }: FooterPr
   return (
     <footer
       style={{
-        borderTop: '1px solid var(--border-subtle)',
-        background: 'var(--bg-surface)',
-        padding: '32px 0',
+        padding: '18px 0 30px',
       }}
     >
       <div
@@ -21,24 +19,30 @@ export default function Footer({ onNavigateDashboard, onReplayLoader }: FooterPr
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '16px',
+          gap: '12px',
+          padding: '14px 20px',
+          borderRadius: '999px',
+          background: 'rgba(255, 255, 255, 0.34)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          border: '1.5px solid rgba(255, 255, 255, 0.55)',
+          fontSize: '0.82rem',
+          color: 'var(--text-secondary)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-          <TrainFront size={17} color="var(--brand-blue)" />
-          <span>
-            <strong style={{ color: 'var(--text-primary)' }}>RailLinen</strong> — Open prototype for Indian Railways AC coach bedroll tracking.
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <TrainFront size={16} color="var(--accent-coral)" />
+          <strong style={{ color: 'var(--text-primary)' }}>RailLinen</strong>
+          <span className="mono" style={{ fontSize: '0.72rem' }}>• 22436</span>
         </div>
 
-        <div style={{ display: 'flex', gap: '18px', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-          <button type="button" onClick={onNavigateDashboard} style={{ color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', gap: '16px', fontWeight: 600 }}>
+          <button type="button" onClick={onNavigateDashboard} style={{ color: 'var(--text-primary)' }}>
             Dashboard
           </button>
-          <button type="button" onClick={onReplayLoader} style={{ color: 'var(--text-secondary)' }}>
-            Replay Bubble Intro
+          <button type="button" onClick={onReplayLoader} style={{ color: 'var(--text-primary)' }}>
+            Intro
           </button>
-          <span className="mono">Data: RTI 2022–26</span>
         </div>
       </div>
     </footer>
