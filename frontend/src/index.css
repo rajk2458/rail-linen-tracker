@@ -1,0 +1,249 @@
+/* ==========================================================================
+   RailLinen Design System — Indian Railways / Vande Bharat Theme
+   Palette: Deep midnight slate, crisp studio white, royal blue, subtle saffron
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #070c14;
+  --bg-surface: #0d1522;
+  --bg-surface-elevated: #121d2f;
+  --bg-surface-hover: #17253b;
+  --bg-glass: rgba(9, 15, 26, 0.78);
+
+  /* Text */
+  --text-primary: #f3f6fb;
+  --text-secondary: #a7b4c8;
+  --text-muted: #6c7d96;
+  --text-inverse: #070c14;
+
+  /* Brand — Vande Bharat Royal Blue & Subtle Saffron */
+  --brand-blue: #2d7ff9;
+  --brand-blue-hover: #4993ff;
+  --brand-blue-soft: rgba(45, 127, 249, 0.14);
+  --brand-navy: #0f3a7a;
+  --brand-saffron: #ff7a29;
+  --brand-saffron-soft: rgba(255, 122, 41, 0.14);
+
+  /* Semantic */
+  --status-ok: #19c37d;
+  --status-ok-soft: rgba(25, 195, 125, 0.14);
+  --status-warn: #f5a623;
+  --status-warn-soft: rgba(245, 166, 35, 0.14);
+  --status-danger: #f05252;
+  --status-danger-soft: rgba(240, 82, 82, 0.14);
+
+  /* Borders & shadows */
+  --border-subtle: rgba(167, 180, 200, 0.12);
+  --border-strong: rgba(167, 180, 200, 0.22);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Fonts */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout */
+  --max-width: 1240px;
+  --nav-height: 70px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Reusable buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 11px 20px;
+  border-radius: var(--radius-md);
+  transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn-primary {
+  background: var(--brand-blue);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(45, 127, 249, 0.28);
+}
+
+.btn-primary:hover {
+  background: var(--brand-blue-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(45, 127, 249, 0.36);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+
+.btn-saffron {
+  background: var(--brand-saffron);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(255, 122, 41, 0.28);
+}
+
+.btn-saffron:hover {
+  background: #ff8c47;
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  color: var(--text-secondary);
+  padding: 9px 14px;
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.btn-sm {
+  font-size: 0.82rem;
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+}
+
+/* Status pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.badge-ok {
+  background: var(--status-ok-soft);
+  color: #4ee3a3;
+}
+
+.badge-warn {
+  background: var(--status-warn-soft);
+  color: #ffc55a;
+}
+
+.badge-danger {
+  background: var(--status-danger-soft);
+  color: #ff8585;
+}
+
+.badge-blue {
+  background: var(--brand-blue-soft);
+  color: #7ab3ff;
+}
+
+.badge-neutral {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-secondary);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #243248;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334663;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+}
