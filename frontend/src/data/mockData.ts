@@ -418,3 +418,100 @@ export const DIVISION_HOTSPOTS: DivisionHotspot[] = [
   { division: 'Danapur', zone: 'ECR', missingLakhs: 5.72, topItem: 'Towels (59%)', trend: 'up', trendLabel: '+91%' },
   { division: 'Tiruchirappalli', zone: 'SR', missingLakhs: 0, topItem: 'None', trend: 'zero', trendLabel: '0 theft' },
 ];
+
+export interface TagShowcaseItem {
+  id: 'bag' | 'blanket' | 'sheet' | 'towel';
+  label: string;
+  eyebrow: string;
+  title: string;
+  badge: string;
+  badgeTone: 'blue' | 'ok' | 'warn';
+  image: string;
+  alt: string;
+  spec: string;
+  benefit: string;
+}
+
+export const TAG_SHOWCASE_ITEMS: TagShowcaseItem[] = [
+  {
+    id: 'bag',
+    label: 'Bag QR',
+    eyebrow: 'OUTER POUCH',
+    title: 'Sealed Bag QR',
+    badge: '~₹0.25 / bag',
+    badgeTone: 'blue',
+    image: '/images/smart-bedroll-glass.jpg',
+    alt: 'Frosted sealed bedroll kit bag with QR label tag',
+    spec: 'Camera QR • 1-Scan Link',
+    benefit: 'Assigns seat & masked PNR at boarding in 2 seconds.',
+  },
+  {
+    id: 'blanket',
+    label: 'Blanket RFID',
+    eyebrow: 'HIGHEST VALUE',
+    title: 'Blanket UHF RFID',
+    badge: '₹343 Item',
+    badgeTone: 'ok',
+    image: '/images/blanket-rfid-glass.jpg',
+    alt: 'Folded royal blue wool train blanket with stitched translucent RFID chip',
+    spec: 'Washable Chip • 200+ Cycles',
+    benefit: 'Scans folded blankets in 1 second without opening.',
+  },
+  {
+    id: 'sheet',
+    label: 'Sheet RFID',
+    eyebrow: '32% OF THEFTS',
+    title: 'Bedsheet UHF RFID',
+    badge: '₹198 Each',
+    badgeTone: 'ok',
+    image: '/images/sheet-rfid-glass.jpg',
+    alt: 'Folded white cotton bedsheets with woven coral-dot smart textile tag',
+    spec: 'Sewn Hem Tag • Bulk Read',
+    benefit: 'Catches even 1 missing sheet inside a returned bundle.',
+  },
+  {
+    id: 'towel',
+    label: 'Disposable Towel',
+    eyebrow: '37% OF THEFTS',
+    title: 'Single-Use Towel',
+    badge: 'No Tag Needed',
+    badgeTone: 'warn',
+    image: '/images/disposable-towel-glass.jpg',
+    alt: 'Sealed frosted hygiene pouch containing rolled disposable white face towel',
+    spec: 'Biodegradable • Hygienic',
+    benefit: 'Replaces ₹48 reusable towel to stop the #1 theft item.',
+  },
+];
+
+export const INITIAL_REPORTS = [
+  {
+    id: 'rep-1',
+    ticketId: 'RL-RPT-1041',
+    trainNo: '22436',
+    coach: 'B2',
+    berthNo: 'B2-19',
+    category: 'Missing Linen' as const,
+    items: ['Bedsheet'],
+    severity: 'medium' as const,
+    description: '1 bedsheet missing during Kanpur collection check. Passenger already exited.',
+    staffCode: 'STF-408',
+    timestamp: '09:45',
+    status: 'open' as const,
+    synced: false,
+  },
+  {
+    id: 'rep-2',
+    ticketId: 'RL-RPT-1039',
+    trainNo: '22436',
+    coach: 'B2',
+    berthNo: 'B2-04',
+    category: 'Damaged Item' as const,
+    items: ['Pillow Cover'],
+    severity: 'low' as const,
+    description: 'Torn seam noticed before handout; replaced with fresh spare kit.',
+    staffCode: 'STF-408',
+    timestamp: '06:20',
+    status: 'resolved' as const,
+    synced: true,
+  },
+];
