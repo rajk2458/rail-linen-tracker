@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { ArrowRight, QrCode, ShieldCheck, WifiOff } from 'lucide-react';
+import { ArrowRight, Lock, QrCode, WifiOff } from 'lucide-react';
 import './HeroSection.css';
 
 interface HeroSectionProps {
@@ -8,48 +7,22 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ onOpenDashboard, onOpenScanner }: HeroSectionProps) {
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: px * 10, y: py * 6 });
-  };
-
-  const handleMouseLeave = () => setTilt({ x: 0, y: 0 });
-
   return (
-    <section
-      className="hero"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-    >
-      {/* Full-bleed 3D Vande Bharat Studio Render */}
-      <div className="hero__media" aria-hidden="true">
-        <img
-          src="/images/vande-bharat-hero.jpg"
-          alt="3D studio render of India's Vande Bharat Express"
-          className="hero__img"
-          style={{
-            transform: `scale(1.06) translate3d(${-tilt.x}px, ${-tilt.y}px, 0)`,
-          }}
-        />
-        <div className="hero__scrim" />
-      </div>
-
+    <section className="hero">
       <div className="container hero__content">
-        <div className="hero__copy">
-          <p className="hero__eyebrow mono">
-            INDIAN RAILWAYS • AC COACH ASSET PROTECTION
-          </p>
-          <h1 className="hero__title">
-            Stop ₹104 Crore in Linen Theft Without Slowing a Single Train.
-          </h1>
+        <div className="hero__card">
+          <div className="hero__pills">
+            <span className="hero__chip mono">
+              <Lock size={12} /> Masked UI
+            </span>
+            <span className="hero__chip mono">
+              <WifiOff size={12} /> Offline GPS
+            </span>
+          </div>
+
+          <h1 className="hero__title">Smart Linen. Zero Theft.</h1>
           <p className="hero__subtitle">
-            An offline-first tracking suite pairing sealed-bag QR handout with
-            RFID-ready asset checks, privacy-masked berth lists, and automated
-            30-minute GPS geofence alerts — built for Vande Bharat &amp; AC coaches.
+            Real-time QR &amp; RFID asset control built for Vande Bharat &amp; AC coaches.
           </p>
 
           <div className="hero__cta">
@@ -59,8 +32,8 @@ export default function HeroSection({ onOpenDashboard, onOpenScanner }: HeroSect
               className="btn btn-primary"
               onClick={onOpenDashboard}
             >
-              Open Live Dashboard
-              <ArrowRight size={17} />
+              Open Dashboard
+              <ArrowRight size={16} />
             </button>
             <button
               type="button"
@@ -68,42 +41,31 @@ export default function HeroSection({ onOpenDashboard, onOpenScanner }: HeroSect
               className="btn btn-secondary"
               onClick={onOpenScanner}
             >
-              <QrCode size={17} />
-              Launch QR Scanner
+              <QrCode size={16} />
+              Scan QR
             </button>
-          </div>
-
-          <div className="hero__trust">
-            <span>
-              <ShieldCheck size={15} />
-              Berth-Only Masked UI
-            </span>
-            <span>
-              <WifiOff size={15} />
-              Works in Zero-Network Zones
-            </span>
           </div>
         </div>
       </div>
 
-      {/* Bottom Metric Strip */}
+      {/* Clean floating KPI glass pills */}
       <div className="container hero__metrics-wrap">
         <div className="hero__metrics">
           <div className="hero__metric">
             <span className="hero__metric-val">1.27 Cr</span>
-            <span className="hero__metric-label">Bedroll items stolen (2022–26 RTI)</span>
+            <span className="hero__metric-label">Items Lost</span>
           </div>
           <div className="hero__metric">
             <span className="hero__metric-val">₹104.5 Cr</span>
-            <span className="hero__metric-label">Reported loss across 54 divisions</span>
+            <span className="hero__metric-label">4-Year Loss</span>
           </div>
           <div className="hero__metric">
             <span className="hero__metric-val">67%</span>
-            <span className="hero__metric-label">Concentrated in 10 hotspot divisions</span>
+            <span className="hero__metric-label">Top 10 Zones</span>
           </div>
           <div className="hero__metric">
-            <span className="hero__metric-val">₹63–73 Cr</span>
-            <span className="hero__metric-label">Realistic 4-yr savings at 60–70% cut</span>
+            <span className="hero__metric-val">₹73 Cr</span>
+            <span className="hero__metric-label">Potential Save</span>
           </div>
         </div>
       </div>
