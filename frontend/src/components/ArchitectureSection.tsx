@@ -1,10 +1,12 @@
-import { ArrowRight, BellRing, Database, QrCode, RefreshCw } from 'lucide-react';
-import { ITEM_THEFT_STATS } from '../data/mockData';
+import { BellRing, Database, FileWarning, Info, QrCode, RefreshCw } from 'lucide-react';
+import TagShowcase from './TagShowcase';
 import './ArchitectureSection.css';
 
 interface ArchitectureSectionProps {
   onOpenDashboard: () => void;
   onOpenScanner: () => void;
+  onOpenInfo: () => void;
+  onOpenReport: () => void;
 }
 
 const FLOW = [
@@ -17,6 +19,8 @@ const FLOW = [
 export default function ArchitectureSection({
   onOpenDashboard,
   onOpenScanner,
+  onOpenInfo,
+  onOpenReport,
 }: ArchitectureSectionProps) {
   return (
     <section className="overview container" id="architecture">
@@ -38,70 +42,38 @@ export default function ArchitectureSection({
         })}
       </div>
 
-      {/* Twin floating frosted glass cards (mirroring reference visual) */}
+      {/* Focused Home Twin Cards: Interactive Tag Switcher + Quick Links to Info & Report */}
       <div className="twin-grid">
-        <article className="glass-card showcase-card">
+        <TagShowcase onOpenDashboard={onOpenDashboard} onOpenScanner={onOpenScanner} />
+
+        <article className="glass-card quick-links-card">
           <div className="showcase-card__head">
-            <span className="card-eyebrow mono">SMART KIT</span>
-            <span className="badge badge-blue">Hybrid</span>
+            <span className="card-eyebrow mono">QUICK ACCESS</span>
+            <span className="badge badge-blue">Organized</span>
           </div>
 
-          <div className="showcase-card__media">
-            <img
-              src="/images/smart-bedroll-glass.jpg"
-              alt="Frosted smart bedroll kit with tag label"
-            />
-          </div>
+          <h2 className="stats-card__title">Analytics &amp; Staff Tools</h2>
 
-          <h2 className="showcase-card__title">Tag What Matters</h2>
-          <div className="tag-row">
-            <span className="tag-pill">Bag QR</span>
-            <span className="tag-pill">Blanket RFID</span>
-            <span className="tag-pill">Sheet RFID</span>
-            <span className="tag-pill is-coral">Disposable Towel</span>
-          </div>
-
-          <div className="showcase-card__actions">
-            <button type="button" className="btn btn-primary" onClick={onOpenDashboard}>
-              Dashboard
-              <ArrowRight size={16} />
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={onOpenScanner}>
-              QR Label
-            </button>
-          </div>
-        </article>
-
-        <article className="glass-card stats-card">
-          <div className="showcase-card__head">
-            <span className="card-eyebrow mono">RTI BREAKDOWN</span>
-            <span className="badge badge-warn">87%+ Single Items</span>
-          </div>
-
-          <h2 className="stats-card__title">Missing by Item</h2>
-
-          <div className="glass-bars">
-            {ITEM_THEFT_STATS.map((row) => (
-              <div key={row.item} className="glass-bar">
-                <div className="glass-bar__top">
-                  <span className="glass-bar__name">{row.item}</span>
-                  <span className="glass-bar__val mono">
-                    {row.missingLakhs.toFixed(1)}L · {row.sharePct}%
-                  </span>
-                </div>
-                <div className="glass-bar__track">
-                  <div
-                    className={`glass-bar__fill ${row.item === 'Face Towel' ? 'is-coral' : ''}`}
-                    style={{ width: `${Math.max(10, (row.missingLakhs / 46.54) * 100)}%` }}
-                  />
-                </div>
+          <div className="quick-link-list">
+            <button type="button" className="quick-link-tile" onClick={onOpenInfo}>
+              <span className="quick-link-tile__orb is-blue">
+                <Info size={20} />
+              </span>
+              <div className="quick-link-tile__text">
+                <strong>Info &amp; Insights</strong>
+                <span>Priority zones, lost items, theft share &amp; ₹73 Cr savings potential.</span>
               </div>
-            ))}
-          </div>
+            </button>
 
-          <div className="stats-card__foot mono">
-            <span>54 Divisions</span>
-            <span>₹104.5 Cr Reported</span>
+            <button type="button" className="quick-link-tile" onClick={onOpenReport}>
+              <span className="quick-link-tile__orb is-coral">
+                <FileWarning size={20} />
+              </span>
+              <div className="quick-link-tile__text">
+                <strong>Staff Complaint Report</strong>
+                <span>Register missing linen, damaged items, tampered tags, or disputes offline.</span>
+              </div>
+            </button>
           </div>
         </article>
       </div>
