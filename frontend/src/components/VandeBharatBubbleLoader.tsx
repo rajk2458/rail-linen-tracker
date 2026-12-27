@@ -287,7 +287,7 @@ class VandeBharatBubbleScene {
   private camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
   private group = new THREE.Group();
   private maskCanvas: HTMLCanvasElement;
-  private geometry = new THREE.IcosahedronGeometry(0.2, SPHERE_DETAIL);
+  private geometry: THREE.IcosahedronGeometry;
   private material: THREE.ShaderMaterial;
   private mesh: THREE.InstancedMesh | null = null;
   private dummy = new THREE.Object3D();
@@ -305,9 +305,12 @@ class VandeBharatBubbleScene {
   constructor(container: HTMLElement) {
     this.container = container;
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const isSmallScreen = window.innerWidth < 560;
+    this.geometry = new THREE.IcosahedronGeometry(0.2, isSmallScreen ? 2 : SPHERE_DETAIL);
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: !isSmallScreen, alpha: true });
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const canvas = this.renderer.domElement;
@@ -332,7 +335,9 @@ class VandeBharatBubbleScene {
       transparent: true,
     });
 
+    this.container.addEventListener('pointerdown', this.onPointerMove);
     this.container.addEventListener('pointermove', this.onPointerMove);
+    this.container.addEventListener('pointerup', this.onPointerUp);
     this.container.addEventListener('pointerleave', this.onPointerLeave);
     this.container.addEventListener('pointercancel', this.onPointerLeave);
   }
@@ -346,21 +351,27 @@ class VandeBharatBubbleScene {
     this.pointerOver = true;
   };
 
+  private onPointerUp = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') {
+      this.pointerOver = false;
+    }
+  };
+
   private onPointerLeave = () => {
     this.pointerOver = false;
   };
 
   private buildTrainParticles() {
-    // Fit the train nicely inside the viewport (up to 92% width, max 920px wide)
-    const drawW = Math.max(320, Math.min(920, Math.floor(this.width * 0.88)));
-    const drawH = Math.max(120, Math.floor(drawW / 3));
+    // Fit the train comfortably inside mobile (320px+) and desktop viewports
+    const drawW = Math.max(240, Math.min(920, Math.floor(this.width * 0.94)));
+    const drawH = Math.max(96, Math.floor(drawW / 3));
 
     drawVandeBharatMask(this.maskCanvas, drawW, drawH);
     const ctx = this.maskCanvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
     const imgData = ctx.getImageData(0, 0, drawW, drawH).data;
-    const step = drawW < 520 ? 3 : BUBBLE_SETTINGS.step;
+    const step = drawW < 420 ? 3 : drawW < 640 ? 4 : BUBBLE_SETTINGS.step;
 
     this.box.wScene = drawW * SCALE_FACTOR;
     this.box.hScene = drawH * SCALE_FACTOR;
@@ -480,7 +491,9 @@ class VandeBharatBubbleScene {
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.frameId);
+    this.container.removeEventListener('pointerdown', this.onPointerMove);
     this.container.removeEventListener('pointermove', this.onPointerMove);
+    this.container.removeEventListener('pointerup', this.onPointerUp);
     this.container.removeEventListener('pointerleave', this.onPointerLeave);
     this.container.removeEventListener('pointercancel', this.onPointerLeave);
 
