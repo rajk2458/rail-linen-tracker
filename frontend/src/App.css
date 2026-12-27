@@ -1,9 +1,48 @@
 .app {
+  position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
+/* Fixed ambient glassy Vande Bharat backdrop visible through all frosted panels */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg-gradient);
+}
+
+.app-backdrop__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 52%;
+  opacity: 0.78;
+  transform: scale(1.03);
+}
+
+.app-backdrop__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 108, 158, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 82% 76%, rgba(60, 98, 245, 0.26) 0%, transparent 48%),
+    linear-gradient(180deg, rgba(145, 155, 232, 0.2) 0%, rgba(162, 168, 238, 0.34) 100%);
+}
+
+/* Ensure page content sits cleanly above the glassy train backdrop without overriding fixed bars */
+.app > main,
+.app > section,
+.app > footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Floating glass toast stack */
 .toast-stack {
   position: fixed;
   right: 20px;
@@ -18,13 +57,14 @@
 .toast {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 11px;
+  padding: 13px 15px;
   border-radius: var(--radius-md);
-  background: rgba(13, 21, 34, 0.96);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-md);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+  box-shadow: var(--shadow-glass-sm);
   font-size: 0.84rem;
   animation: toast-in 0.22s ease-out;
 }
@@ -32,25 +72,25 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(10px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .toast strong {
   display: block;
-  color: #ffffff;
-  font-size: 0.86rem;
+  color: var(--text-primary);
+  font-size: 0.85rem;
 }
 
 .toast p {
   margin-top: 2px;
   color: var(--text-secondary);
-  font-size: 0.78rem;
-  line-height: 1.4;
+  font-size: 0.76rem;
+  line-height: 1.38;
 }
 
 .toast--ok svg {
@@ -72,19 +112,23 @@
 }
 
 .toast--info svg {
-  color: var(--brand-blue);
+  color: var(--accent-cobalt);
   flex-shrink: 0;
   margin-top: 2px;
 }
 
 @media (max-width: 720px) {
   .app {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .app-backdrop__img {
+    object-position: 54% 34%;
+    opacity: 0.68;
   }
   .toast-stack {
     left: 14px;
     right: 14px;
-    bottom: calc(78px + env(safe-area-inset-bottom));
+    bottom: calc(84px + env(safe-area-inset-bottom));
     max-width: none;
   }
 }
