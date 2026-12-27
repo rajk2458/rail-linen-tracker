@@ -1,556 +1,47 @@
-import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Pause, Play, Sparkles } from 'lucide-react';
 import './VandeBharatBubbleLoader.css';
-
-/**
- * Vande Bharat Soap-Bubble Loading Animation
- *
- * Adapted directly from the Originkit Three.js Fresnel "Bubble Type" shader
- * (MIT-licensed Codrops concept by Ksenia Kondrashova). Instead of sampling
- * glyphs from a text input, we rasterize an aerodynamic Vande Bharat Express
- * silhouette into an offscreen 2D canvas and blow every lit pixel as an
- * iridescent soap-film bubble that continuously fills, pops, refills, and
- * lifts away under the pointer.
- */
-
-const MAX_PARTICLES = 18000;
-const SCALE_FACTOR = 0.06;
-const CAM_DISTANCE = 20;
-const SPHERE_DETAIL = 3;
-const EDGE_GLOW = 2.0;
-
-const BUBBLE_SETTINGS = {
-  tint: '#EAF3FF',
-  opacity: 0.42, // body floor beneath the Fresnel rim
-  bubble: 1.55, // max instance scale
-  step: 4, // pixel sampling stride for crisp train outline at smooth 60fps
-  growth: 0.002 + Math.pow(9, 2) * 0.00035,
-  scatter: 0.35,
-  hoverRadius: 7.5,
-  hoverLift: 3.6,
-};
-
-const BUBBLE_VERTEX = /* glsl */ `
-  varying vec3 vNormal;
-  varying float vFresnel;
-
-  float rand(vec2 co) {
-    return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
-  }
-
-  void main() {
-    vNormal = normal * rand(instanceMatrix[3].xz);
-
-    vec4 worldPosition = modelMatrix * instanceMatrix * vec4(position + vec3(0.0, 0.3, 0.0), 1.0);
-    vec3 toEye = normalize(worldPosition.xyz - cameraPosition - vec3(1.0, 2.0, 0.0));
-    vFresnel = pow(1.0 + dot(toEye, normal), 3.0);
-
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
-  }
-`;
-
-const BUBBLE_FRAGMENT = /* glsl */ `
-  uniform vec3 uTint;
-  uniform float uEdge;
-  uniform float uBody;
-
-  varying vec3 vNormal;
-  varying float vFresnel;
-
-  void main() {
-    vec3 colored = mix(vNormal, vec3(1.0), 0.75) * uTint;
-    gl_FragColor = vec4(colored, uBody + uEdge * vFresnel);
-  }
-`;
-
-interface BubbleParticle {
-  x: number;
-  y: number;
-  z: number;
-  scale: number;
-  maxScale: number;
-  deltaScale: number;
-  lift: number;
-  hover: number;
-  riseJitter: number;
-}
-
-/**
- * Draws a clean, iconic side-profile silhouette of the Vande Bharat Express
- * (trailing coach + vestibule + aerodynamic nose coach + pantograph + wheels + track + speed streaks).
- */
-function drawVandeBharatMask(canvas: HTMLCanvasElement, drawW: number, drawH: number) {
-  canvas.width = drawW;
-  canvas.height = drawH;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return;
-
-  ctx.clearRect(0, 0, drawW, drawH);
-
-  // Normalize all coordinates to a 900 x 300 logical box centered in canvas
-  const sx = drawW / 900;
-  const sy = drawH / 300;
-  const s = Math.min(sx, sy);
-  const ox = (drawW - 900 * s) / 2;
-  const oy = (drawH - 300 * s) / 2;
-
-  ctx.save();
-  ctx.translate(ox, oy);
-  ctx.scale(s, s);
-
-  // Helper for rounded rects
-  const rr = (x: number, y: number, w: number, h: number, r: number) => {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  };
-
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#ffffff';
-
-  // --- Dynamic trailing speed lines (left side) ---
-  ctx.fillRect(14, 108, 72, 6);
-  ctx.fillRect(38, 134, 48, 5);
-  ctx.fillRect(8, 160, 78, 7);
-  ctx.fillRect(46, 186, 40, 5);
-
-  // --- Coach 2 (Rear / Left coach) ---
-  rr(98, 92, 330, 120, 14);
-  ctx.fill();
-
-  // Roof AC pod on Coach 2
-  rr(138, 80, 96, 12, 5);
-  ctx.fill();
-
-  // Overhead diamond pantograph on Coach 2
-  ctx.lineWidth = 5;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(318, 92);
-  ctx.lineTo(354, 52);
-  ctx.lineTo(306, 28);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(278, 28);
-  ctx.lineTo(340, 28);
-  ctx.stroke();
-  // Overhead catenary contact wire hint
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(60, 24);
-  ctx.lineTo(820, 24);
-  ctx.stroke();
-
-  // --- Coupling vestibule connector ---
-  ctx.fillRect(426, 106, 22, 92);
-
-  // --- Coach 1 (Lead Vande Bharat Aerodynamic Nose Coach) ---
-  ctx.beginPath();
-  ctx.moveTo(458, 92);
-  ctx.lineTo(662, 92);
-  // Iconic Vande Bharat curved downward sloping nose roof
-  ctx.bezierCurveTo(732, 92, 796, 128, 846, 168);
-  // Rounded bullet nose tip
-  ctx.quadraticCurveTo(868, 184, 860, 200);
-  ctx.quadraticCurveTo(852, 214, 822, 214);
-  ctx.lineTo(458, 214);
-  ctx.quadraticCurveTo(446, 214, 446, 200);
-  ctx.lineTo(446, 104);
-  ctx.quadraticCurveTo(446, 92, 458, 92);
-  ctx.closePath();
-  ctx.fill();
-
-  // Roof fairing on lead coach
-  rr(496, 80, 128, 12, 5);
-  ctx.fill();
-
-  // --- Cutouts (windows, windshield, door seams, livery stripe) ---
-  ctx.globalCompositeOperation = 'destination-out';
-
-  // Coach 2 passenger windows (crisp horizontal ribbon of windows)
-  for (let i = 0; i < 4; i++) {
-    rr(122 + i * 68, 118, 52, 34, 6);
-    ctx.fill();
-  }
-  // Coach 2 door outline gap
-  ctx.fillRect(396, 106, 5, 106);
-
-  // Coach 1 passenger windows
-  for (let i = 0; i < 3; i++) {
-    rr(474 + i * 68, 118, 52, 34, 6);
-    ctx.fill();
-  }
-
-  // Aerodynamic wraparound cockpit windshield cutout
-  ctx.beginPath();
-  ctx.moveTo(688, 104);
-  ctx.bezierCurveTo(726, 106, 764, 126, 794, 152);
-  ctx.lineTo(728, 152);
-  ctx.quadraticCurveTo(708, 152, 696, 136);
-  ctx.closePath();
-  ctx.fill();
-
-  // Side cab pilot window
-  ctx.beginPath();
-  ctx.moveTo(664, 114);
-  ctx.lineTo(686, 114);
-  ctx.lineTo(698, 148);
-  ctx.lineTo(664, 148);
-  ctx.closePath();
-  ctx.fill();
-
-  // Sleek Vande Bharat horizontal blue-stripe band cutout across both coaches
-  ctx.fillRect(98, 166, 330, 8);
-  ctx.fillRect(446, 166, 314, 8);
-
-  // Angled nose stripe & headlamp slot
-  ctx.beginPath();
-  ctx.moveTo(760, 166);
-  ctx.lineTo(816, 186);
-  ctx.lineTo(810, 195);
-  ctx.lineTo(752, 174);
-  ctx.closePath();
-  ctx.fill();
-
-  // Subtle nose coupler seam
-  ctx.fillRect(838, 198, 18, 5);
-
-  // Clear bottom notches for bogie wheels so wheels read cleanly
-  const wheelXs = [152, 200, 332, 380, 508, 556, 692, 740];
-  for (const wx of wheelXs) {
-    ctx.beginPath();
-    ctx.arc(wx, 224, 22, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Switch back to normal additive drawing for crisp wheels & track
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#ffffff';
-
-  for (const wx of wheelXs) {
-    ctx.beginPath();
-    ctx.arc(wx, 226, 16, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Hollow hub ring
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.arc(wx, 226, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-  }
-
-  // Bogie chassis bars connecting wheel pairs
-  ctx.fillRect(142, 214, 68, 7);
-  ctx.fillRect(322, 214, 68, 7);
-  ctx.fillRect(498, 214, 68, 7);
-  ctx.fillRect(682, 214, 68, 7);
-
-  // Track rail underneath
-  ctx.fillRect(28, 246, 844, 7);
-  // Subtle sleeper dashes beneath rail
-  for (let x = 44; x < 860; x += 48) {
-    ctx.fillRect(x, 258, 24, 6);
-  }
-
-  ctx.restore();
-}
-
-function makeBubble(x: number, y: number): BubbleParticle {
-  return {
-    x: x + BUBBLE_SETTINGS.scatter * (Math.random() - 0.5),
-    y: y + BUBBLE_SETTINGS.scatter * (Math.random() - 0.5),
-    z: 0,
-    scale: 0.1 * Math.random(),
-    maxScale: Math.pow(Math.random(), 3) * BUBBLE_SETTINGS.bubble,
-    deltaScale: BUBBLE_SETTINGS.growth * (0.4 + Math.random()),
-    lift: 0,
-    hover: 0,
-    riseJitter: 0.4 + 0.8 * Math.random(),
-  };
-}
-
-class VandeBharatBubbleScene {
-  private container: HTMLElement;
-  private renderer: THREE.WebGLRenderer;
-  private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
-  private group = new THREE.Group();
-  private maskCanvas: HTMLCanvasElement;
-  private geometry: THREE.IcosahedronGeometry;
-  private material: THREE.ShaderMaterial;
-  private mesh: THREE.InstancedMesh | null = null;
-  private dummy = new THREE.Object3D();
-  private particles: BubbleParticle[] = [];
-  private box = { wScene: 0, hScene: 0 };
-  private pointer = new THREE.Vector2();
-  private pointerOver = false;
-  private width = 1;
-  private height = 1;
-  private frameId = 0;
-  private lastT = 0;
-  private disposed = false;
-  private elapsed = 0;
-
-  constructor(container: HTMLElement) {
-    this.container = container;
-
-    const isSmallScreen = window.innerWidth < 560;
-    this.geometry = new THREE.IcosahedronGeometry(0.2, isSmallScreen ? 2 : SPHERE_DETAIL);
-
-    this.renderer = new THREE.WebGLRenderer({ antialias: !isSmallScreen, alpha: true });
-    this.renderer.setClearColor(0x000000, 0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 2));
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-    const canvas = this.renderer.domElement;
-    canvas.style.position = 'absolute';
-    canvas.style.inset = '0';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    container.appendChild(canvas);
-    this.scene.add(this.group);
-
-    this.maskCanvas = document.createElement('canvas');
-
-    this.material = new THREE.ShaderMaterial({
-      vertexShader: BUBBLE_VERTEX,
-      fragmentShader: BUBBLE_FRAGMENT,
-      uniforms: {
-        uTint: { value: new THREE.Color(BUBBLE_SETTINGS.tint) },
-        uEdge: { value: EDGE_GLOW },
-        uBody: { value: BUBBLE_SETTINGS.opacity },
-      },
-      depthTest: false,
-      transparent: true,
-    });
-
-    this.container.addEventListener('pointerdown', this.onPointerMove);
-    this.container.addEventListener('pointermove', this.onPointerMove);
-    this.container.addEventListener('pointerup', this.onPointerUp);
-    this.container.addEventListener('pointerleave', this.onPointerLeave);
-    this.container.addEventListener('pointercancel', this.onPointerLeave);
-  }
-
-  private onPointerMove = (e: PointerEvent) => {
-    const rect = this.container.getBoundingClientRect();
-    this.pointer.set(
-      (e.clientX - rect.left - rect.width / 2) * SCALE_FACTOR,
-      -(e.clientY - rect.top - rect.height / 2) * SCALE_FACTOR
-    );
-    this.pointerOver = true;
-  };
-
-  private onPointerUp = (e: PointerEvent) => {
-    if (e.pointerType === 'touch') {
-      this.pointerOver = false;
-    }
-  };
-
-  private onPointerLeave = () => {
-    this.pointerOver = false;
-  };
-
-  private buildTrainParticles() {
-    // Fit the train comfortably inside mobile (320px+) and desktop viewports
-    const drawW = Math.max(240, Math.min(920, Math.floor(this.width * 0.94)));
-    const drawH = Math.max(96, Math.floor(drawW / 3));
-
-    drawVandeBharatMask(this.maskCanvas, drawW, drawH);
-    const ctx = this.maskCanvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return;
-
-    const imgData = ctx.getImageData(0, 0, drawW, drawH).data;
-    const step = drawW < 420 ? 3 : drawW < 640 ? 4 : BUBBLE_SETTINGS.step;
-
-    this.box.wScene = drawW * SCALE_FACTOR;
-    this.box.hScene = drawH * SCALE_FACTOR;
-
-    const nextParticles: BubbleParticle[] = [];
-    for (let y = 0; y < drawH; y += step) {
-      for (let x = 0; x < drawW; x += step) {
-        if (nextParticles.length >= MAX_PARTICLES) break;
-        const alpha = imgData[(x + y * drawW) * 4 + 3];
-        if (alpha > 110) {
-          nextParticles.push(makeBubble(x * SCALE_FACTOR, y * SCALE_FACTOR));
-        }
-      }
-      if (nextParticles.length >= MAX_PARTICLES) break;
-    }
-
-    this.particles = nextParticles;
-
-    if (this.mesh) {
-      this.group.remove(this.mesh);
-      this.mesh.dispose();
-    }
-
-    this.mesh = new THREE.InstancedMesh(this.geometry, this.material, this.particles.length);
-    const identity = new THREE.Matrix4();
-    for (let i = 0; i < this.particles.length; i++) {
-      this.mesh.setMatrixAt(i, identity);
-    }
-    this.mesh.instanceMatrix.needsUpdate = true;
-    this.mesh.frustumCulled = false;
-    this.mesh.position.x = -0.5 * this.box.wScene;
-    this.mesh.position.y = -0.52 * this.box.hScene;
-    this.group.add(this.mesh);
-  }
-
-  private updateCamera() {
-    const aspect = Math.max(1, this.width) / Math.max(1, this.height);
-    const spanH = this.height * SCALE_FACTOR;
-    this.camera.aspect = aspect;
-    this.camera.position.set(0, 0, CAM_DISTANCE);
-    this.camera.lookAt(0, 0, 0);
-    this.camera.fov = 2 * Math.atan(spanH / 2 / CAM_DISTANCE) * (180 / Math.PI);
-    this.camera.near = 0.1;
-    this.camera.far = CAM_DISTANCE + 100;
-    this.camera.updateProjectionMatrix();
-  }
-
-  setSize(width: number, height: number) {
-    if (this.disposed) return;
-    this.width = Math.max(1, width);
-    this.height = Math.max(1, height);
-    this.renderer.setSize(this.width, this.height, false);
-    this.updateCamera();
-    this.buildTrainParticles();
-  }
-
-  start() {
-    this.lastT = performance.now();
-    const loop = () => {
-      if (this.disposed) return;
-      this.frameId = requestAnimationFrame(loop);
-      this.tick();
-    };
-    this.frameId = requestAnimationFrame(loop);
-  }
-
-  private tick() {
-    if (!this.mesh) return;
-    const now = performance.now();
-    let dt = (now - this.lastT) / 1000;
-    this.lastT = now;
-    if (!isFinite(dt) || dt < 0) dt = 0;
-    if (dt > 0.05) dt = 0.05;
-    this.elapsed += dt;
-
-    // Subtle floating motion like gliding smoothly on rails
-    this.group.position.y = Math.sin(this.elapsed * 1.4) * 0.16;
-
-    const k = dt * 60;
-    const localX = this.pointer.x + 0.5 * this.box.wScene;
-    const localY = this.pointer.y + 0.52 * this.box.hScene;
-    const radius = BUBBLE_SETTINGS.hoverRadius;
-
-    for (let i = 0; i < this.particles.length; i++) {
-      const p = this.particles[i];
-      p.scale += p.deltaScale * k;
-      if (p.scale >= p.maxScale) {
-        p.scale = 0;
-        p.maxScale = Math.pow(Math.random(), 3) * BUBBLE_SETTINGS.bubble;
-        p.deltaScale = BUBBLE_SETTINGS.growth * (0.4 + Math.random());
-      }
-
-      const y = this.box.hScene - p.y;
-      let target = 0;
-      if (this.pointerOver) {
-        const dx = p.x - localX;
-        const dy = y - localY;
-        const d = Math.sqrt(dx * dx + dy * dy);
-        const near = Math.max(0, 1 - d / radius);
-        target = near * near;
-      }
-
-      p.hover += (target - p.hover) * (1 - Math.exp(-dt * 5));
-      p.lift = p.hover * BUBBLE_SETTINGS.hoverLift * p.riseJitter;
-
-      this.dummy.quaternion.identity();
-      this.dummy.position.set(p.x, y + p.lift, p.z);
-      this.dummy.scale.setScalar(Math.max(0, p.scale));
-      this.dummy.updateMatrix();
-      this.mesh.setMatrixAt(i, this.dummy.matrix);
-    }
-
-    this.mesh.instanceMatrix.needsUpdate = true;
-    this.renderer.render(this.scene, this.camera);
-  }
-
-  dispose() {
-    this.disposed = true;
-    cancelAnimationFrame(this.frameId);
-    this.container.removeEventListener('pointerdown', this.onPointerMove);
-    this.container.removeEventListener('pointermove', this.onPointerMove);
-    this.container.removeEventListener('pointerup', this.onPointerUp);
-    this.container.removeEventListener('pointerleave', this.onPointerLeave);
-    this.container.removeEventListener('pointercancel', this.onPointerLeave);
-
-    if (this.mesh) {
-      this.group.remove(this.mesh);
-      this.mesh.dispose();
-      this.mesh = null;
-    }
-    this.geometry.dispose();
-    this.material.dispose();
-    this.scene.clear();
-    this.renderer.dispose();
-    this.renderer.domElement.remove();
-  }
-}
 
 interface VandeBharatBubbleLoaderProps {
   onComplete: () => void;
   isReplay?: boolean;
 }
 
+/**
+ * Secondary slipstream bubbles positioned strictly behind & around the moving train
+ * so the Vande Bharat body remains 100% sharp and unobstructed.
+ */
+const SLIPSTREAM_BUBBLES = [
+  { id: 'sb-1', left: '1%', top: '28%', size: 8, delay: '0s', dur: '2.1s' },
+  { id: 'sb-2', left: '-4%', top: '42%', size: 13, delay: '0.35s', dur: '2.5s' },
+  { id: 'sb-3', left: '-9%', top: '58%', size: 7, delay: '0.7s', dur: '1.9s' },
+  { id: 'sb-4', left: '-14%', top: '34%', size: 11, delay: '0.95s', dur: '2.3s' },
+  { id: 'sb-5', left: '-18%', top: '50%', size: 6, delay: '1.2s', dur: '2.0s' },
+  { id: 'sb-6', left: '-2%', top: '70%', size: 9, delay: '0.5s', dur: '2.2s' },
+  { id: 'sb-7', left: '16%', top: '16%', size: 6, delay: '0.8s', dur: '2.6s' },
+  { id: 'sb-8', left: '42%', top: '14%', size: 7, delay: '1.4s', dur: '2.8s' },
+  { id: 'sb-9', left: '-7%', top: '22%', size: 10, delay: '1.1s', dur: '2.4s' },
+  { id: 'sb-10', left: '-12%', top: '66%', size: 8, delay: '0.2s', dur: '2.35s' },
+];
+
 export default function VandeBharatBubbleLoader({
   onComplete,
   isReplay = false,
 }: VandeBharatBubbleLoaderProps) {
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(0);
   const [isLeaving, setIsLeaving] = useState(false);
   const [isPaused, setIsPaused] = useState(isReplay);
-  const [webglFailed, setWebglFailed] = useState(false);
 
+  // Lock background scroll while full-screen loader is visible
   useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-
-    let scene: VandeBharatBubbleScene | null = null;
-    try {
-      scene = new VandeBharatBubbleScene(el);
-      scene.setSize(el.clientWidth, el.clientHeight);
-      scene.start();
-    } catch {
-      setWebglFailed(true);
-      return;
-    }
-
-    const ro = new ResizeObserver(() => {
-      scene?.setSize(el.clientWidth, el.clientHeight);
-    });
-    ro.observe(el);
-
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
-      ro.disconnect();
-      scene?.dispose();
+      document.body.style.overflow = prevOverflow;
     };
   }, []);
 
-  // Auto-advance loading progress (~3.6s) unless paused for interactive bubble play
+  // Auto-advance loading progress (~3.6s) unless paused for interactive preview
   useEffect(() => {
     if (isPaused || isLeaving) return;
 
@@ -571,7 +62,7 @@ export default function VandeBharatBubbleLoader({
     if (progress >= 100 && !isPaused && !isLeaving) {
       const doneTimer = window.setTimeout(() => {
         setIsLeaving(true);
-        window.setTimeout(onComplete, 550);
+        window.setTimeout(onComplete, 520);
       }, 280);
       return () => window.clearTimeout(doneTimer);
     }
@@ -590,8 +81,7 @@ export default function VandeBharatBubbleLoader({
       role="dialog"
       aria-label="Loading RailLinen Vande Bharat Express"
     >
-      <div className="vb-loader__glow" aria-hidden="true" />
-
+      {/* Top branding bar (preserved) */}
       <header className="vb-loader__top">
         <div className="vb-loader__brand">
           <span className="vb-loader__dot" />
@@ -599,29 +89,348 @@ export default function VandeBharatBubbleLoader({
         </div>
         <span className="vb-loader__hint">
           <Sparkles size={14} />
-          Move cursor over the train to lift bubbles
+          High-Speed Express • 160 km/h
         </span>
       </header>
 
-      <div className="vb-loader__stage" ref={stageRef}>
-        {webglFailed && (
-          <svg
-            className="vb-loader__fallback"
-            viewBox="0 0 900 300"
-            fill="none"
-            aria-label="Vande Bharat Express Silhouette"
-          >
-            <rect x="98" y="92" width="330" height="120" rx="14" stroke="#d8ebff" strokeWidth="4" />
-            <path
-              d="M458 92 H662 C732 92 796 128 846 168 Q868 184 860 200 Q852 214 822 214 H458 Q446 214 446 200 V104 Q446 92 458 92 Z"
-              stroke="#d8ebff"
-              strokeWidth="4"
-            />
-            <line x1="28" y1="246" x2="872" y2="246" stroke="#7ab3ff" strokeWidth="5" />
-          </svg>
-        )}
+      {/* Central realistic Vande Bharat Express animation stage */}
+      <div className="vb-loader__stage" aria-hidden="true">
+        {/* Soft horizontal ambient blue-white glow aligned behind the train */}
+        <div className="vb-stage__ambient" />
+
+        {/* Moving Vande Bharat Express + slipstream trail */}
+        <div className="vb-track-corridor">
+          {/* Overhead catenary wire & passing masts aligned to pantograph height */}
+          <div className="vb-catenary">
+            <div className="vb-catenary__wire" />
+            <div className="vb-catenary__masts" />
+          </div>
+
+          <div className="vb-train-runner">
+            {/* Soft blue-white aura around the train */}
+            <div className="vb-train__aura" />
+
+            {/* Subtle horizontal motion-blur trail behind the train */}
+            <div className="vb-motion-trail">
+              <span className="vb-streak vb-streak--1" />
+              <span className="vb-streak vb-streak--2" />
+              <span className="vb-streak vb-streak--3" />
+              <span className="vb-streak vb-streak--4" />
+            </div>
+
+            {/* Secondary glowing bubbles hugging the train's slipstream */}
+            <div className="vb-slipstream-bubbles">
+              {SLIPSTREAM_BUBBLES.map((b) => (
+                <span
+                  key={b.id}
+                  className="vb-bubble"
+                  style={{
+                    left: b.left,
+                    top: b.top,
+                    width: b.size,
+                    height: b.size,
+                    animationDelay: b.delay,
+                    animationDuration: b.dur,
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Realistic Ground Shadow beneath the train */}
+            <div className="vb-train__shadow" />
+
+            {/* Lightweight, crisp SVG Vande Bharat Express (facing right) */}
+            <svg
+              className="vb-train__svg"
+              viewBox="0 0 920 198"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                {/* Pearl-white aerodynamic body gradient */}
+                <linearGradient id="vbBodyGrad" x1="0" y1="54" x2="0" y2="158" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FFFFFF" />
+                  <stop offset="60%" stopColor="#F2F6FF" />
+                  <stop offset="100%" stopColor="#D3DDF5" />
+                </linearGradient>
+
+                {/* Iconic Vande Bharat royal blue livery */}
+                <linearGradient id="vbBlueGrad" x1="0" y1="60" x2="0" y2="158" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#2654D8" />
+                  <stop offset="55%" stopColor="#1A3BA8" />
+                  <stop offset="100%" stopColor="#122773" />
+                </linearGradient>
+
+                {/* Dark tinted panoramic window glass */}
+                <linearGradient id="vbGlassGrad" x1="0" y1="78" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#0E1730" />
+                  <stop offset="48%" stopColor="#1B2E5E" />
+                  <stop offset="100%" stopColor="#0B1224" />
+                </linearGradient>
+
+                {/* Diagonal specular sheen inside windows */}
+                <linearGradient id="vbSheenGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.48" />
+                  <stop offset="50%" stopColor="#BFD9FF" stopOpacity="0.14" />
+                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                </linearGradient>
+
+                {/* Saffron / coral signature pinstripe */}
+                <linearGradient id="vbSaffronGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#FF7A29" />
+                  <stop offset="65%" stopColor="#FF542E" />
+                  <stop offset="100%" stopColor="#FF8A3D" />
+                </linearGradient>
+
+                {/* Volumetric LED headlight beam */}
+                <linearGradient id="vbBeamGrad" x1="780" y1="138" x2="920" y2="138" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FFFDF5" stopOpacity="0.88" />
+                  <stop offset="28%" stopColor="#CFE6FF" stopOpacity="0.42" />
+                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                </linearGradient>
+
+                {/* Underframe dark slate skirt */}
+                <linearGradient id="vbSkirtGrad" x1="0" y1="146" x2="0" y2="164" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#354066" />
+                  <stop offset="100%" stopColor="#1A213A" />
+                </linearGradient>
+
+                {/* Wheel metal */}
+                <radialGradient id="vbWheelGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#C8D4F0" />
+                  <stop offset="50%" stopColor="#5C688A" />
+                  <stop offset="100%" stopColor="#252C44" />
+                </radialGradient>
+
+                {/* Soft headlight glow filter */}
+                <filter id="vbLightGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+
+                {/* Clip paths so livery bands hug rounded coach shapes cleanly */}
+                <clipPath id="clipRearCoach">
+                  <rect x="26" y="60" width="346" height="96" rx="11" />
+                </clipPath>
+                <clipPath id="clipLeadCoach">
+                  <path d="M402 60 H626 C694 60 756 90 806 130 Q822 142 816 151 Q810 156 786 156 H402 Q392 156 392 146 V70 Q392 60 402 60 Z" />
+                </clipPath>
+              </defs>
+
+              {/* Volumetric forward headlight cone */}
+              <polygon
+                className="vb-headlight-beam"
+                points="794,126 920,96 920,174 794,144"
+                fill="url(#vbBeamGrad)"
+              />
+
+              {/* Subtle roof pantograph (Coach 2) */}
+              <g className="vb-pantograph">
+                <rect x="230" y="51" width="52" height="9" rx="3" fill="#465278" />
+                <path
+                  d="M242 52 L272 28 L244 10"
+                  stroke="#DDE7FF"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M270 52 L240 28 L268 10"
+                  stroke="#AEBFE6"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Contact collector shoe touching overhead wire */}
+                <rect x="226" y="7" width="60" height="4" rx="2" fill="#FFFFFF" />
+                {/* Delicate pale-blue contact spark glint */}
+                <circle className="vb-panto-spark" cx="256" cy="8" r="4" fill="#D4F0FF" filter="url(#vbLightGlow)" />
+              </g>
+
+              {/* Roof AC Pods */}
+              <rect x="78" y="52" width="94" height="9" rx="4" fill="#E3ECFF" stroke="#B7C8EB" strokeWidth="1" />
+              <rect x="446" y="52" width="118" height="9" rx="4" fill="#E3ECFF" stroke="#B7C8EB" strokeWidth="1" />
+              <rect x="468" y="55" width="22" height="3" rx="1.5" fill="#9BB0DB" />
+              <rect x="498" y="55" width="22" height="3" rx="1.5" fill="#9BB0DB" />
+              <rect x="528" y="55" width="22" height="3" rx="1.5" fill="#9BB0DB" />
+
+              {/* === REAR COACH (Coach 2) === */}
+              <g clipPath="url(#clipRearCoach)">
+                <rect x="26" y="60" width="346" height="96" rx="11" fill="url(#vbBodyGrad)" />
+                {/* Top subtle roof blue trim */}
+                <rect x="26" y="60" width="346" height="8" fill="#1F48C7" />
+                {/* Window ribbon band background */}
+                <rect x="26" y="77" width="346" height="39" fill="#1E2C52" />
+                {/* Iconic blue lower side stripe */}
+                <rect x="26" y="124" width="346" height="12" fill="url(#vbBlueGrad)" />
+                {/* Crisp saffron/coral accent line */}
+                <rect x="26" y="121" width="346" height="2.8" fill="url(#vbSaffronGrad)" />
+                {/* Dark skirt bottom */}
+                <rect x="26" y="144" width="346" height="14" fill="url(#vbSkirtGrad)" />
+                {/* Rear edge royal blue end cap */}
+                <rect x="26" y="60" width="14" height="96" fill="url(#vbBlueGrad)" />
+              </g>
+              {/* Soft specular outline around Coach 2 */}
+              <rect x="26" y="60" width="346" height="96" rx="11" stroke="rgba(255,255,255,0.85)" strokeWidth="1.2" />
+
+              {/* Coach 2 panoramic windows */}
+              {[52, 108, 164, 220, 276].map((wx) => (
+                <g key={`rw-${wx}`}>
+                  <rect x={wx} y="81" width="46" height="31" rx="5" fill="url(#vbGlassGrad)" />
+                  <path d={`M${wx + 4} 111 L${wx + 18} 82 H${wx + 28} L${wx + 14} 111 Z`} fill="url(#vbSheenGrad)" />
+                  <rect x={wx} y="81" width="46" height="31" rx="5" stroke="rgba(255,255,255,0.22)" strokeWidth="0.9" />
+                </g>
+              ))}
+              {/* Coach 2 automatic plug door */}
+              <rect x="334" y="75" width="28" height="72" rx="3" fill="#E6EEFF" stroke="#B2C4E8" strokeWidth="1" />
+              <rect x="342" y="82" width="12" height="30" rx="3" fill="url(#vbGlassGrad)" />
+              <line x1="348" y1="75" x2="348" y2="147" stroke="#9AAED8" strokeWidth="0.9" />
+
+              {/* === VESTIBULE GANGWAY CONNECTOR === */}
+              <rect x="371" y="70" width="22" height="80" fill="#1F2847" />
+              <line x1="376" y1="70" x2="376" y2="150" stroke="#364470" strokeWidth="2" />
+              <line x1="382" y1="70" x2="382" y2="150" stroke="#364470" strokeWidth="2" />
+              <line x1="388" y1="70" x2="388" y2="150" stroke="#364470" strokeWidth="2" />
+              <rect x="371" y="143" width="22" height="6" fill="#141A30" />
+
+              {/* === LEAD COACH (Coach 1 — Aerodynamic Vande Bharat Nose) === */}
+              <g clipPath="url(#clipLeadCoach)">
+                <path
+                  d="M402 60 H626 C694 60 756 90 806 130 Q822 142 816 151 Q810 156 786 156 H402 Q392 156 392 146 V70 Q392 60 402 60 Z"
+                  fill="url(#vbBodyGrad)"
+                />
+                {/* Top subtle roof blue trim */}
+                <path d="M392 60 H646 L638 68 H392 Z" fill="#1F48C7" />
+                {/* Passenger window ribbon band */}
+                <rect x="392" y="77" width="262" height="39" fill="#1E2C52" />
+                {/* Signature Vande Bharat blue lower stripe tapering cleanly into nose mask */}
+                <path
+                  d="M392 124 H672 L750 144 H392 Z"
+                  fill="url(#vbBlueGrad)"
+                />
+                {/* Sweeping aerodynamic nose mask */}
+                <path
+                  d="M686 68 C734 80 780 108 824 146 L760 158 C730 132 698 112 666 106 Z"
+                  fill="url(#vbBlueGrad)"
+                />
+                {/* Crisp saffron/coral signature line running across waist & up the nose */}
+                <path
+                  d="M392 121 H672 C698 121 726 112 752 94"
+                  stroke="url(#vbSaffronGrad)"
+                  strokeWidth="3"
+                  fill="none"
+                />
+                {/* Dark skirt bottom */}
+                <rect x="392" y="144" width="430" height="14" fill="url(#vbSkirtGrad)" />
+                {/* Front cowcatcher contour */}
+                <path d="M774 144 L820 146 L812 160 H766 Z" fill="#162A6E" />
+              </g>
+              {/* Soft specular outline around Lead Coach */}
+              <path
+                d="M402 60 H626 C694 60 756 90 806 130 Q822 142 816 151 Q810 156 786 156 H402 Q392 156 392 146 V70 Q392 60 402 60 Z"
+                stroke="rgba(255,255,255,0.88)"
+                strokeWidth="1.25"
+              />
+
+              {/* Lead Coach automatic plug door */}
+              <rect x="406" y="75" width="28" height="72" rx="3" fill="#E6EEFF" stroke="#B2C4E8" strokeWidth="1" />
+              <rect x="414" y="82" width="12" height="30" rx="3" fill="url(#vbGlassGrad)" />
+              <line x1="420" y1="75" x2="420" y2="147" stroke="#9AAED8" strokeWidth="0.9" />
+
+              {/* Lead Coach panoramic passenger windows */}
+              {[446, 502, 558].map((wx) => (
+                <g key={`lw-${wx}`}>
+                  <rect x={wx} y="81" width="46" height="31" rx="5" fill="url(#vbGlassGrad)" />
+                  <path d={`M${wx + 4} 111 L${wx + 18} 82 H${wx + 28} L${wx + 14} 111 Z`} fill="url(#vbSheenGrad)" />
+                  <rect x={wx} y="81" width="46" height="31" rx="5" stroke="rgba(255,255,255,0.22)" strokeWidth="0.9" />
+                </g>
+              ))}
+
+              {/* Cab side pilot window */}
+              <path
+                d="M618 79 H644 L658 110 H618 Z"
+                fill="url(#vbGlassGrad)"
+                stroke="rgba(255,255,255,0.25)"
+                strokeWidth="0.9"
+              />
+              <path d="M622 109 L632 80 H640 L630 109 Z" fill="url(#vbSheenGrad)" />
+
+              {/* Iconic wraparound Vande Bharat cockpit windshield */}
+              <path
+                d="M652 71 C690 73 726 90 756 114 L692 114 C676 114 662 104 654 88 Z"
+                fill="url(#vbGlassGrad)"
+                stroke="rgba(255,255,255,0.34)"
+                strokeWidth="1"
+              />
+              {/* Windshield specular glass highlight */}
+              <path
+                d="M666 76 C686 80 704 90 718 104 L702 104 C690 92 674 84 660 80 Z"
+                fill="url(#vbSheenGrad)"
+              />
+              {/* Windshield wiper blade */}
+              <line x1="712" y1="112" x2="684" y2="82" stroke="#080D1C" strokeWidth="2.2" strokeLinecap="round" />
+
+              {/* Tiny livery train badge */}
+              <text
+                x="616"
+                y="134"
+                fill="#FFFFFF"
+                fontSize="8"
+                fontWeight="700"
+                fontFamily="JetBrains Mono, monospace"
+                letterSpacing="0.8"
+              >
+                VB 22436
+              </text>
+
+              {/* Glowing LED Headlight cluster */}
+              <g filter="url(#vbLightGlow)">
+                <ellipse cx="786" cy="133" rx="10" ry="4.5" transform="rotate(18 786 133)" fill="#FFFFFF" />
+                <ellipse cx="786" cy="133" rx="5.5" ry="2.2" transform="rotate(18 786 133)" fill="#FFF7D6" />
+                {/* Accent DRL slash */}
+                <path
+                  d="M760 119 L796 131"
+                  stroke="#E8F3FF"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </g>
+
+              {/* Small front coupler seam */}
+              <rect x="802" y="148" width="14" height="3.5" rx="1.5" fill="#9EB0D8" />
+
+              {/* === BOGIES & ROTATING WHEELS === */}
+              {[86, 266, 444, 650].map((bx) => (
+                <g key={`bogie-${bx}`}>
+                  {/* Bogie housing frame */}
+                  <rect x={bx - 8} y="152" width="76" height="12" rx="4" fill="#273152" />
+                  <rect x={bx + 12} y="155" width="36" height="6" rx="2" fill="#3D4C78" />
+                  {/* Twin wheelsets */}
+                  {[bx + 10, bx + 50].map((cx) => (
+                    <g key={`wheel-${cx}`} className="vb-wheel" style={{ transformOrigin: `${cx}px 168px` }}>
+                      <circle cx={cx} cy="168" r="12" fill="url(#vbWheelGrad)" stroke="#161C30" strokeWidth="2" />
+                      <circle cx={cx} cy="168" r="5" fill="#D2DDF7" />
+                      <line x1={cx - 8} y1="168" x2={cx + 8} y2="168" stroke="#1E2744" strokeWidth="1.8" />
+                      <line x1={cx} y1="160" x2={cx} y2="176" stroke="#1E2744" strokeWidth="1.8" />
+                    </g>
+                  ))}
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
+
+        {/* Animated railway track & fast-scrolling sleepers */}
+        <div className="vb-railbed">
+          <div className="vb-rail__steel" />
+          <div className="vb-rail__sleepers" />
+        </div>
       </div>
 
+      {/* Bottom glass card UI (preserved identically) */}
       <footer className="vb-loader__bottom">
         <div className="vb-loader__title-row">
           <h2 className="vb-loader__title">VANDE BHARAT EXPRESS</h2>
