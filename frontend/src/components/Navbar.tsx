@@ -1,4 +1,4 @@
-import { Home, LayoutDashboard, QrCode, RotateCcw, TrainFront, Wifi, WifiOff } from 'lucide-react';
+import { FileWarning, Home, Info, LayoutDashboard, QrCode, TrainFront, Wifi, WifiOff } from 'lucide-react';
 import type { AppView } from '../types';
 import './Navbar.css';
 
@@ -6,20 +6,20 @@ interface NavbarProps {
   activeView: AppView;
   onChangeView: (view: AppView) => void;
   onOpenScanner: () => void;
-  onReplayLoader: () => void;
   isOffline: boolean;
   onToggleOffline: () => void;
   pendingSyncCount: number;
+  openReportCount: number;
 }
 
 export default function Navbar({
   activeView,
   onChangeView,
   onOpenScanner,
-  onReplayLoader,
   isOffline,
   onToggleOffline,
   pendingSyncCount,
+  openReportCount,
 }: NavbarProps) {
   return (
     <>
@@ -36,11 +36,11 @@ export default function Navbar({
             </span>
             <span className="navbar__brand-text">
               <strong>RailLinen</strong>
-              <span className="navbar__brand-sub">Vande Bharat Suite</span>
+              <span className="navbar__brand-sub">Indian Railways</span>
             </span>
           </button>
 
-          {/* Desktop / tablet centered navigation */}
+          {/* Desktop centered pill navigation (Intro removed, Info & Report added) */}
           <nav className="navbar__links" aria-label="Main navigation">
             <button
               type="button"
@@ -61,13 +61,24 @@ export default function Navbar({
             </button>
             <button
               type="button"
-              id="nav-replay-btn"
-              className="navbar__link"
-              onClick={onReplayLoader}
-              title="Replay Vande Bharat Bubble Intro"
+              id="nav-info-btn"
+              className={`navbar__link ${activeView === 'info' ? 'is-active' : ''}`}
+              onClick={() => onChangeView('info')}
             >
-              <RotateCcw size={14} />
-              <span className="hide-mobile">Bubble Intro</span>
+              <Info size={15} />
+              Info
+            </button>
+            <button
+              type="button"
+              id="nav-report-btn"
+              className={`navbar__link ${activeView === 'report' ? 'is-active' : ''}`}
+              onClick={() => onChangeView('report')}
+            >
+              <FileWarning size={15} />
+              Report
+              {openReportCount > 0 && (
+                <span className="navbar__count-dot mono">{openReportCount}</span>
+              )}
             </button>
           </nav>
 
@@ -77,7 +88,7 @@ export default function Navbar({
               id="nav-offline-toggle"
               className={`navbar__status ${isOffline ? 'is-offline' : 'is-online'}`}
               onClick={onToggleOffline}
-              title="Toggle offline mode to test dead-zone behavior"
+              title="Toggle offline mode"
             >
               {isOffline ? <WifiOff size={14} /> : <Wifi size={14} />}
               <span>{isOffline ? 'Offline' : 'Online'}</span>
@@ -99,7 +110,7 @@ export default function Navbar({
         </div>
       </header>
 
-      {/* Mobile app-style fixed bottom navigation */}
+      {/* Mobile floating glass bottom dock (Home, Dashboard, Scan QR, Info, Report) */}
       <nav className="mobile-nav" aria-label="Mobile navigation">
         <button
           type="button"
@@ -107,7 +118,7 @@ export default function Navbar({
           className={`mobile-nav__item ${activeView === 'home' ? 'is-active' : ''}`}
           onClick={() => onChangeView('home')}
         >
-          <Home size={19} />
+          <Home size={18} />
           <span>Home</span>
         </button>
         <button
@@ -116,8 +127,8 @@ export default function Navbar({
           className={`mobile-nav__item ${activeView === 'dashboard' ? 'is-active' : ''}`}
           onClick={() => onChangeView('dashboard')}
         >
-          <LayoutDashboard size={19} />
-          <span>Dashboard</span>
+          <LayoutDashboard size={18} />
+          <span>Dash</span>
         </button>
         <button
           type="button"
@@ -126,18 +137,27 @@ export default function Navbar({
           onClick={onOpenScanner}
         >
           <span className="mobile-nav__scan-ring">
-            <QrCode size={20} />
+            <QrCode size={19} />
           </span>
-          <span>Scan QR</span>
+          <span>Scan</span>
         </button>
         <button
           type="button"
-          id="mobile-nav-intro-btn"
-          className="mobile-nav__item"
-          onClick={onReplayLoader}
+          id="mobile-nav-info-btn"
+          className={`mobile-nav__item ${activeView === 'info' ? 'is-active' : ''}`}
+          onClick={() => onChangeView('info')}
         >
-          <RotateCcw size={18} />
-          <span>Intro</span>
+          <Info size={18} />
+          <span>Info</span>
+        </button>
+        <button
+          type="button"
+          id="mobile-nav-report-btn"
+          className={`mobile-nav__item ${activeView === 'report' ? 'is-active' : ''}`}
+          onClick={() => onChangeView('report')}
+        >
+          <FileWarning size={18} />
+          <span>Report</span>
         </button>
       </nav>
     </>
