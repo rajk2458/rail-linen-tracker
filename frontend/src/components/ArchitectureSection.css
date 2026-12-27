@@ -1,6 +1,6 @@
 .overview {
-  padding-top: 20px;
-  padding-bottom: 64px;
+  padding-top: 10px;
+  padding-bottom: 52px;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -78,7 +78,7 @@
   box-shadow: var(--shadow-glass);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -99,22 +99,57 @@
 .showcase-card__media {
   border-radius: 22px;
   overflow: hidden;
-  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
   box-shadow: var(--shadow-glass-sm);
+  background: #b0b6f2;
+  aspect-ratio: 16 / 10;
 }
 
 .showcase-card__media img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: 100%;
   object-fit: cover;
+  display: block;
+}
+
+.showcase-card__img-swap {
+  animation: img-swap-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes img-swap-in {
+  from {
+    opacity: 0.35;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.showcase-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .showcase-card__title,
 .stats-card__title {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.showcase-card__meta {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.showcase-card__meta .mono {
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -125,19 +160,39 @@
 }
 
 .tag-pill {
-  padding: 6px 13px;
+  padding: 8px 14px;
   border-radius: var(--radius-pill);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.56);
   color: var(--text-primary);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.tag-pill--btn:hover {
+  background: rgba(255, 255, 255, 0.86);
+  transform: translateY(-1px);
+}
+
+.tag-pill--btn.is-active {
+  background: linear-gradient(135deg, #3c62f5 0%, #5a7cff 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 8px 20px rgba(60, 98, 245, 0.34);
 }
 
 .tag-pill.is-coral {
   background: var(--accent-coral-soft);
   color: #b42307;
-  border-color: rgba(255, 84, 46, 0.3);
+  border-color: rgba(255, 84, 46, 0.32);
+}
+
+.tag-pill--btn.is-coral.is-active {
+  background: linear-gradient(135deg, #ff6440 0%, #e64266 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: var(--shadow-coral);
 }
 
 .showcase-card__actions {
@@ -147,7 +202,71 @@
   gap: 10px;
 }
 
-/* Item theft bars */
+/* Quick Access Tiles on Home */
+.quick-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  justify-content: center;
+}
+
+.quick-link-tile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--shadow-orb);
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.quick-link-tile:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.quick-link-tile__orb {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  box-shadow: var(--shadow-orb);
+}
+
+.quick-link-tile__orb.is-blue {
+  color: var(--accent-cobalt);
+}
+
+.quick-link-tile__orb.is-coral {
+  color: var(--accent-coral);
+}
+
+.quick-link-tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.quick-link-tile__text strong {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  color: var(--text-primary);
+}
+
+.quick-link-tile__text span {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Item theft bars (reused in InfoPage) */
 .glass-bars {
   display: flex;
   flex-direction: column;
@@ -217,7 +336,7 @@
 @media (max-width: 640px) {
   .overview {
     padding-top: 12px;
-    padding-bottom: 40px;
+    padding-bottom: 36px;
     gap: 14px;
   }
   .flow-strip {
