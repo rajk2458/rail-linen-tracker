@@ -8,26 +8,38 @@ interface VandeBharatBubbleLoaderProps {
 }
 
 /**
- * Secondary slipstream bubbles positioned strictly behind & around the moving train
- * so the 4-coach Indian Railways express stays 100% sharp and unobstructed.
+ * Translucent glossy soap bubbles positioned around the glass ring
+ * (kept strictly around the perimeter so the photorealistic train stays crystal clear).
  */
-const SLIPSTREAM_BUBBLES = [
-  { id: 'sb-1', left: '0%', top: '28%', size: 8, delay: '0s', dur: '2.6s' },
-  { id: 'sb-2', left: '-3%', top: '44%', size: 12, delay: '0.45s', dur: '3.0s' },
-  { id: 'sb-3', left: '-6%', top: '60%', size: 7, delay: '0.8s', dur: '2.4s' },
-  { id: 'sb-4', left: '-9%', top: '34%', size: 10, delay: '1.1s', dur: '2.8s' },
-  { id: 'sb-5', left: '-12%', top: '52%', size: 6, delay: '1.4s', dur: '2.5s' },
-  { id: 'sb-6', left: '-1.5%', top: '70%', size: 9, delay: '0.6s', dur: '2.7s' },
-  { id: 'sb-7', left: '14%', top: '16%', size: 6, delay: '0.9s', dur: '3.1s' },
-  { id: 'sb-8', left: '34%', top: '14%', size: 7, delay: '1.6s', dur: '3.3s' },
-  { id: 'sb-9', left: '-5%', top: '22%', size: 9, delay: '1.3s', dur: '2.9s' },
-  { id: 'sb-10', left: '-8%', top: '66%', size: 7, delay: '0.3s', dur: '2.85s' },
+const SCENE_BUBBLES = [
+  { id: 'b1', x: '20%', y: '18%', size: 14, delay: '0s', dur: '5.6s' },
+  { id: 'b2', x: '34%', y: '27%', size: 18, delay: '0.9s', dur: '6.2s' },
+  { id: 'b3', x: '77%', y: '16%', size: 24, delay: '0.4s', dur: '5.8s' },
+  { id: 'b4', x: '89%', y: '34%', size: 24, delay: '1.2s', dur: '6.6s' },
+  { id: 'b5', x: '72%', y: '19%', size: 12, delay: '1.7s', dur: '5.1s' },
+  { id: 'b6', x: '13%', y: '44%', size: 10, delay: '0.6s', dur: '4.9s' },
+  { id: 'b7', x: '11%', y: '68%', size: 22, delay: '1.4s', dur: '6.0s' },
+  { id: 'b8', x: '31%', y: '75%', size: 24, delay: '0.2s', dur: '6.4s' },
+  { id: 'b9', x: '84%', y: '78%', size: 16, delay: '2.0s', dur: '5.4s' },
+  { id: 'b10', x: '58%', y: '14%', size: 10, delay: '1.0s', dur: '5.2s' },
+  { id: 'b11', x: '45%', y: '82%', size: 11, delay: '1.5s', dur: '5.7s' },
+  { id: 'b12', x: '8%', y: '28%', size: 12, delay: '2.2s', dur: '6.1s' },
 ];
 
-const MIDDLE_COACHES = [
-  { x: 392, hasDoorRight: true, hasPanto: false, hasAc: true, id: 'coach-3' },
-  { x: 758, hasDoorRight: true, hasPanto: true, hasAc: false, id: 'coach-2' },
-];
+/**
+ * Exact perspective coordinate math matching /images/vande-bharat-loader.webp (1205x451).
+ * Inside the 1400x760 stage viewBox:
+ *   Train sits at x=190, y=185, w=1040, h=389.3  (scale = 1040 / 1205 = 0.86307)
+ *   Measured wheel-contact line slope m = 0.17622 (10.0°), vanishing point V = (154.8, 429.1)
+ * Because uniform scaling around V preserves every line through V, the train's wheels
+ * slide strictly along the gleaming steel rail from far back to hero front with 0 drift.
+ */
+const TRAIN_X = 190;
+const TRAIN_Y = 185;
+const TRAIN_W = 1040;
+const TRAIN_H = 389.3;
+const VP_X = 154.8;
+const VP_Y = 429.1;
 
 export default function VandeBharatBubbleLoader({
   onComplete,
@@ -37,16 +49,19 @@ export default function VandeBharatBubbleLoader({
   const [isLeaving, setIsLeaving] = useState(false);
   const [isPaused, setIsPaused] = useState(isReplay);
 
-  // Lock background scroll while full-screen loader is visible
+  // Lock background scroll on both html & body so no underlying scrollbar strip peeks through
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
     };
   }, []);
 
-  // Auto-advance loading progress (~4.4s) unless paused for interactive preview
+  // Auto-advance loading progress (~4.8s) so the back-to-front arrival finishes gracefully
   useEffect(() => {
     if (isPaused || isLeaving) return;
 
@@ -56,7 +71,7 @@ export default function VandeBharatBubbleLoader({
           window.clearInterval(timer);
           return 100;
         }
-        return Math.min(100, prev + 2.2);
+        return Math.min(100, prev + 2.0);
       });
     }, 90);
 
@@ -68,7 +83,7 @@ export default function VandeBharatBubbleLoader({
       const doneTimer = window.setTimeout(() => {
         setIsLeaving(true);
         window.setTimeout(onComplete, 520);
-      }, 280);
+      }, 420);
       return () => window.clearTimeout(doneTimer);
     }
   }, [progress, isPaused, isLeaving, onComplete]);
@@ -82,7 +97,7 @@ export default function VandeBharatBubbleLoader({
 
   return (
     <div
-      className={`vb-loader ${isLeaving ? 'vb-loader--exit' : ''}`}
+      className={`vb-loader ${isLeaving ? 'vb-loader--exit' : ''} ${isPaused ? 'vb-loader--loop' : ''}`}
       role="dialog"
       aria-label="Loading RailLinen Indian Railways"
     >
@@ -98,367 +113,301 @@ export default function VandeBharatBubbleLoader({
         </span>
       </header>
 
-      {/* Central realistic 4-coach express animation stage */}
+      {/* Central photorealistic perspective arrival stage */}
       <div className="vb-loader__stage" aria-hidden="true">
-        <div className="vb-stage__ambient" />
+        {/* Soft pink-magenta & cobalt ambient aura matching reference photo */}
+        <div className="vb-aura vb-aura--pink" />
+        <div className="vb-aura vb-aura--blue" />
 
-        <div className="vb-track-corridor">
-          {/* Overhead catenary wire & passing masts aligned to pantograph height */}
-          <div className="vb-catenary">
-            <div className="vb-catenary__wire" />
-            <div className="vb-catenary__masts" />
+        <div className="vb-scene">
+          {/* Translucent luminous glass ring + orbiting halo */}
+          <div className="vb-glass-ring">
+            <span className="vb-glass-ring__rim" />
+            <span className="vb-glass-ring__glow" />
           </div>
 
-          <div className="vb-train-runner">
-            <div className="vb-train__aura" />
+          {/* Wide perspective SVG: overhead wires, steel tracks, neon speed trails & 3D train */}
+          <svg
+            className="vb-perspective-svg"
+            viewBox="0 0 1400 760"
+            preserveAspectRatio="xMidYMid meet"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="vbRailSteel" x1="154" y1="429" x2="1850" y2="728" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+                <stop offset="28%" stopColor="#EBF2FF" stopOpacity="0.94" />
+                <stop offset="68%" stopColor="#354EA6" stopOpacity="0.94" />
+                <stop offset="100%" stopColor="#1D2B64" stopOpacity="0.88" />
+              </linearGradient>
 
-            {/* Subtle horizontal motion-blur trail behind rear coach */}
-            <div className="vb-motion-trail">
-              <span className="vb-streak vb-streak--1" />
-              <span className="vb-streak vb-streak--2" />
-              <span className="vb-streak vb-streak--3" />
-              <span className="vb-streak vb-streak--4" />
-            </div>
+              <linearGradient id="vbPinkBase" x1="-150" y1="375" x2="1950" y2="746" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+                <stop offset="26%" stopColor="#FF9EEB" stopOpacity="0.68" />
+                <stop offset="56%" stopColor="#FFFFFF" stopOpacity="0.72" />
+                <stop offset="86%" stopColor="#9EC2FF" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#9EC2FF" stopOpacity="0" />
+              </linearGradient>
 
-            {/* Secondary glowing bubbles hugging the train's slipstream */}
-            <div className="vb-slipstream-bubbles">
-              {SLIPSTREAM_BUBBLES.map((b) => (
-                <span
-                  key={b.id}
-                  className="vb-bubble"
-                  style={{
-                    left: b.left,
-                    top: b.top,
-                    width: b.size,
-                    height: b.size,
-                    animationDelay: b.delay,
-                    animationDuration: b.dur,
-                  }}
-                />
-              ))}
-            </div>
+              <linearGradient id="vbPinkStreak" x1="154" y1="429" x2="1900" y2="760" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.35" />
+                <stop offset="34%" stopColor="#FFB8F2" stopOpacity="1" />
+                <stop offset="64%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                <stop offset="100%" stopColor="#89B4FF" stopOpacity="0" />
+              </linearGradient>
 
-            <div className="vb-train__shadow" />
+              <linearGradient id="vbTrackGlow" x1="154" y1="429" x2="1850" y2="760" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.06" />
+                <stop offset="35%" stopColor="#CC72FF" stopOpacity="0.28" />
+                <stop offset="70%" stopColor="#4358E6" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="#3240A8" stopOpacity="0.06" />
+              </linearGradient>
 
-            {/* Crisp 4-Coach Indian Railways Express SVG (facing right) */}
-            <svg
-              className="vb-train__svg"
-              viewBox="0 0 1656 198"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+              <linearGradient id="vbOrbitGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+                <stop offset="26%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                <stop offset="62%" stopColor="#FFDFF9" stopOpacity="0.82" />
+                <stop offset="100%" stopColor="#9DC6FF" stopOpacity="0" />
+              </linearGradient>
+
+              <linearGradient id="vbWireGrad" x1="154" y1="429" x2="1450" y2="-40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.06" />
+                <stop offset="50%" stopColor="#1D2B64" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#1D2B64" stopOpacity="0.08" />
+              </linearGradient>
+
+              <filter id="vbGlowSoft" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+
+              <filter id="vbGlowWide" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="8" />
+              </filter>
+            </defs>
+
+            {/* Continuous overhead catenary wires extending smoothly past upper edge */}
+            <g className="vb-wires" stroke="url(#vbWireGrad)" strokeWidth="1.4">
+              <line x1={VP_X} y1={VP_Y} x2="1320" y2="-240" />
+              <line x1={VP_X} y1={VP_Y} x2="1620" y2="-180" />
+              <line x1={VP_X} y1={VP_Y} x2="1800" y2="-60" strokeOpacity="0.5" />
+              <line x1={VP_X} y1={VP_Y} x2="980" y2="-260" strokeOpacity="0.35" />
+            </g>
+
+            {/* Sweeping orbital neon light arc behind the train (matches reference image) */}
+            <path
+              className="vb-orbit-arc"
+              d="M 105 426 C 95 270 385 188 765 182 C 1105 178 1345 256 1355 376"
+              stroke="url(#vbOrbitGrad)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              filter="url(#vbGlowSoft)"
+            />
+
+            {/* Soft wide glowing corridor underneath the rails */}
+            <polygon
+              points={`-520,${VP_Y - 115} ${VP_X},${VP_Y} 2150,782 2150,872 -520,${VP_Y - 106}`}
+              fill="url(#vbTrackGlow)"
+            />
+
+            {/* Permanent subtle glowing neon-pink base rails (always visible from back to front) */}
+            <g filter="url(#vbGlowSoft)">
+              <line
+                x1="-520"
+                y1={VP_Y - 119}
+                x2="2150"
+                y2="780.7"
+                stroke="url(#vbPinkBase)"
+                strokeWidth="7"
+              />
+              <line
+                x1="-520"
+                y1={VP_Y - 114}
+                x2="2150"
+                y2="800"
+                stroke="url(#vbPinkBase)"
+                strokeWidth="4.5"
+                strokeOpacity="0.72"
+              />
+            </g>
+
+            {/* === PERSPECTIVE RAILWAY TRACKS (extending edge-to-edge on all screens) === */}
+            {/* Far rail (behind visible wheels, beneath front skirt) */}
+            <line
+              x1="-520"
+              y1={VP_Y - 96}
+              x2="2150"
+              y2="708"
+              stroke="url(#vbRailSteel)"
+              strokeWidth="2.4"
+              strokeOpacity="0.62"
+            />
+            {/* Perspective sleepers positioned cleanly BELOW the wheel rail line */}
+            <line
+              className="vb-rail-sleepers"
+              x1={VP_X}
+              y1={VP_Y + 6}
+              x2="2150"
+              y2="812"
+              stroke="#1C2A68"
+              strokeWidth="20"
+              strokeOpacity="0.22"
+            />
+            {/* Main near rail (EXACT wheel-contact line: slope = 0.17622, angle = 10.0°) */}
+            <line
+              x1="-520"
+              y1={VP_Y - 119}
+              x2="2150"
+              y2="780.7"
+              stroke="url(#vbRailSteel)"
+              strokeWidth="4.5"
+            />
+            {/* Crisp white steel top edge catching the light directly under every wheel */}
+            <line
+              x1="-520"
+              y1={VP_Y - 120.5}
+              x2="2150"
+              y2="778.5"
+              stroke="#FFFFFF"
+              strokeWidth="1.7"
+              strokeOpacity="0.88"
+            />
+            {/* Outer companion track rail */}
+            <line
+              x1="-520"
+              y1={VP_Y - 126}
+              x2="2150"
+              y2="814"
+              stroke="#203278"
+              strokeWidth="3.2"
+              strokeOpacity="0.6"
+            />
+
+            {/* Animated high-speed neon pink-white pulses racing along the diagonal tracks */}
+            <g className="vb-rail-streaks" filter="url(#vbGlowSoft)">
+              <line
+                className="vb-rail-streak vb-rail-streak--1"
+                x1="-200"
+                y1={VP_Y - 62}
+                x2="2150"
+                y2="780.7"
+                stroke="url(#vbPinkStreak)"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+              />
+              <line
+                className="vb-rail-streak vb-rail-streak--2"
+                x1="-120"
+                y1={VP_Y - 50}
+                x2="2150"
+                y2="814"
+                stroke="url(#vbPinkStreak)"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <line
+                className="vb-rail-streak vb-rail-streak--3"
+                x1="-180"
+                y1={VP_Y - 72}
+                x2="2150"
+                y2="742"
+                stroke="#FFFFFF"
+                strokeWidth="2.2"
+                strokeOpacity="0.85"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* === PHOTOREALISTIC 3D VANDE BHARAT EXPRESS (moves from back V → front hero!) === */}
+            <g
+              className="vb-train-approach"
+              style={{ transformOrigin: `${VP_X}px ${VP_Y}px` }}
             >
-              <defs>
-                <linearGradient id="vbBodyGrad" x1="0" y1="54" x2="0" y2="158" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" />
-                  <stop offset="60%" stopColor="#F2F6FF" />
-                  <stop offset="100%" stopColor="#D3DDF5" />
-                </linearGradient>
-
-                <linearGradient id="vbBlueGrad" x1="0" y1="60" x2="0" y2="158" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#2654D8" />
-                  <stop offset="55%" stopColor="#1A3BA8" />
-                  <stop offset="100%" stopColor="#122773" />
-                </linearGradient>
-
-                <linearGradient id="vbGlassGrad" x1="0" y1="78" x2="0" y2="112" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#0E1730" />
-                  <stop offset="48%" stopColor="#1B2E5E" />
-                  <stop offset="100%" stopColor="#0B1224" />
-                </linearGradient>
-
-                <linearGradient id="vbSheenGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.48" />
-                  <stop offset="50%" stopColor="#BFD9FF" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                </linearGradient>
-
-                <linearGradient id="vbSaffronGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#FF7A29" />
-                  <stop offset="65%" stopColor="#FF542E" />
-                  <stop offset="100%" stopColor="#FF8A3D" />
-                </linearGradient>
-
-                <linearGradient id="vbBeamGrad" x1="1512" y1="138" x2="1656" y2="138" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFDF5" stopOpacity="0.88" />
-                  <stop offset="28%" stopColor="#CFE6FF" stopOpacity="0.42" />
-                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                </linearGradient>
-
-                <linearGradient id="vbSkirtGrad" x1="0" y1="146" x2="0" y2="164" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#354066" />
-                  <stop offset="100%" stopColor="#1A213A" />
-                </linearGradient>
-
-                <radialGradient id="vbWheelGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#C8D4F0" />
-                  <stop offset="50%" stopColor="#5C688A" />
-                  <stop offset="100%" stopColor="#252C44" />
-                </radialGradient>
-
-                <filter id="vbLightGlow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-
-                <clipPath id="clipCoach4">
-                  <rect x="26" y="60" width="346" height="96" rx="11" />
-                </clipPath>
-                <clipPath id="clipCoach3">
-                  <rect x="392" y="60" width="346" height="96" rx="9" />
-                </clipPath>
-                <clipPath id="clipCoach2">
-                  <rect x="758" y="60" width="346" height="96" rx="9" />
-                </clipPath>
-                <clipPath id="clipLeadCoach">
-                  <path d="M1134 60 H1358 C1426 60 1488 90 1538 130 Q1554 142 1548 151 Q1542 156 1518 156 H1134 Q1124 156 1124 146 V70 Q1124 60 1134 60 Z" />
-                </clipPath>
-              </defs>
-
-              {/* Volumetric forward headlight cone */}
+              {/* Tight contact shadow sitting directly under the wheels along the rail */}
               <polygon
-                className="vb-headlight-beam"
-                points="1526,126 1656,94 1656,176 1526,144"
-                fill="url(#vbBeamGrad)"
+                className="vb-train-ground-shadow"
+                points={`${TRAIN_X + 16},${TRAIN_Y + TRAIN_H * 0.67} ${TRAIN_X + TRAIN_W * 0.84},${TRAIN_Y + TRAIN_H * 1.01} ${TRAIN_X + TRAIN_W * 0.81},${TRAIN_Y + TRAIN_H * 1.08} ${TRAIN_X + 10},${TRAIN_Y + TRAIN_H * 0.70}`}
+                fill="#131C4A"
+                opacity="0.46"
+                filter="url(#vbGlowWide)"
               />
 
-              {/* === COACH 4 (Rear Coach) === */}
-              <rect x="78" y="52" width="94" height="9" rx="4" fill="#E3ECFF" stroke="#B7C8EB" strokeWidth="1" />
-              <g clipPath="url(#clipCoach4)">
-                <rect x="26" y="60" width="346" height="96" rx="11" fill="url(#vbBodyGrad)" />
-                <rect x="26" y="60" width="346" height="8" fill="#1F48C7" />
-                <rect x="26" y="77" width="346" height="39" fill="#1E2C52" />
-                <rect x="26" y="124" width="346" height="12" fill="url(#vbBlueGrad)" />
-                <rect x="26" y="121" width="346" height="2.8" fill="url(#vbSaffronGrad)" />
-                <rect x="26" y="144" width="346" height="14" fill="url(#vbSkirtGrad)" />
-                <rect x="26" y="60" width="14" height="96" fill="url(#vbBlueGrad)" />
-              </g>
-              <rect x="26" y="60" width="346" height="96" rx="11" stroke="rgba(255,255,255,0.85)" strokeWidth="1.2" />
-              {[52, 108, 164, 220, 276].map((wx) => (
-                <g key={`c4w-${wx}`}>
-                  <rect x={wx} y="81" width="46" height="31" rx="5" fill="url(#vbGlassGrad)" />
-                  <path d={`M${wx + 4} 111 L${wx + 18} 82 H${wx + 28} L${wx + 14} 111 Z`} fill="url(#vbSheenGrad)" />
-                  <rect x={wx} y="81" width="46" height="31" rx="5" stroke="rgba(255,255,255,0.22)" strokeWidth="0.9" />
-                </g>
-              ))}
-              <rect x="334" y="75" width="28" height="72" rx="3" fill="#E6EEFF" stroke="#B2C4E8" strokeWidth="1" />
-              <rect x="342" y="82" width="12" height="30" rx="3" fill="url(#vbGlassGrad)" />
-              <line x1="348" y1="75" x2="348" y2="147" stroke="#9AAED8" strokeWidth="0.9" />
+              {/* Crisp isolated 60 KB transparent WebP render matching uploaded reference photo */}
+              <image
+                href="/images/vande-bharat-loader.webp"
+                x={TRAIN_X}
+                y={TRAIN_Y}
+                width={TRAIN_W}
+                height={TRAIN_H}
+                preserveAspectRatio="xMidYMid meet"
+                className="vb-train-img"
+              />
 
-              {/* === TWO ADDED MIDDLE COACHES (Coach 3 & Coach 2 with Pantograph) === */}
-              {MIDDLE_COACHES.map((coach) => {
-                const clipId = coach.id === 'coach-3' ? 'url(#clipCoach3)' : 'url(#clipCoach2)';
-                const vx = coach.x - 21;
-                return (
-                  <g key={coach.id}>
-                    {/* Vestibule gangway connector */}
-                    <rect x={vx} y="70" width="22" height="80" fill="#1F2847" />
-                    <line x1={vx + 5} y1="70" x2={vx + 5} y2="150" stroke="#364470" strokeWidth="2" />
-                    <line x1={vx + 11} y1="70" x2={vx + 11} y2="150" stroke="#364470" strokeWidth="2" />
-                    <line x1={vx + 17} y1="70" x2={vx + 17} y2="150" stroke="#364470" strokeWidth="2" />
-                    <rect x={vx} y="143" width="22" height="6" fill="#141A30" />
-
-                    {/* Roof AC pod or pantograph */}
-                    {coach.hasAc && (
-                      <rect x={coach.x + 124} y="52" width="106" height="9" rx="4" fill="#E3ECFF" stroke="#B7C8EB" strokeWidth="1" />
-                    )}
-                    {coach.hasPanto && (
-                      <g className="vb-pantograph">
-                        <rect x={coach.x + 204} y="51" width="52" height="9" rx="3" fill="#465278" />
-                        <path
-                          d={`M${coach.x + 216} 52 L${coach.x + 246} 28 L${coach.x + 218} 10`}
-                          stroke="#DDE7FF"
-                          strokeWidth="3.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d={`M${coach.x + 244} 52 L${coach.x + 214} 28 L${coach.x + 242} 10`}
-                          stroke="#AEBFE6"
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <rect x={coach.x + 200} y="7" width="60" height="4" rx="2" fill="#FFFFFF" />
-                        <circle
-                          className="vb-panto-spark"
-                          cx={coach.x + 230}
-                          cy="8"
-                          r="4"
-                          fill="#D4F0FF"
-                          filter="url(#vbLightGlow)"
-                        />
-                      </g>
-                    )}
-
-                    {/* Coach shell */}
-                    <g clipPath={clipId}>
-                      <rect x={coach.x} y="60" width="346" height="96" rx="9" fill="url(#vbBodyGrad)" />
-                      <rect x={coach.x} y="60" width="346" height="8" fill="#1F48C7" />
-                      <rect x={coach.x} y="77" width="346" height="39" fill="#1E2C52" />
-                      <rect x={coach.x} y="124" width="346" height="12" fill="url(#vbBlueGrad)" />
-                      <rect x={coach.x} y="121" width="346" height="2.8" fill="url(#vbSaffronGrad)" />
-                      <rect x={coach.x} y="144" width="346" height="14" fill="url(#vbSkirtGrad)" />
-                    </g>
-                    <rect
-                      x={coach.x}
-                      y="60"
-                      width="346"
-                      height="96"
-                      rx="9"
-                      stroke="rgba(255,255,255,0.85)"
-                      strokeWidth="1.2"
-                    />
-
-                    {/* Left & Right plug doors + 4 panoramic windows */}
-                    <rect x={coach.x + 12} y="75" width="28" height="72" rx="3" fill="#E6EEFF" stroke="#B2C4E8" strokeWidth="1" />
-                    <rect x={coach.x + 20} y="82" width="12" height="30" rx="3" fill="url(#vbGlassGrad)" />
-                    <line x1={coach.x + 26} y1="75" x2={coach.x + 26} y2="147" stroke="#9AAED8" strokeWidth="0.9" />
-
-                    {[54, 110, 166, 222].map((offset) => {
-                      const wx = coach.x + offset;
-                      return (
-                        <g key={`${coach.id}-w-${offset}`}>
-                          <rect x={wx} y="81" width="46" height="31" rx="5" fill="url(#vbGlassGrad)" />
-                          <path d={`M${wx + 4} 111 L${wx + 18} 82 H${wx + 28} L${wx + 14} 111 Z`} fill="url(#vbSheenGrad)" />
-                          <rect x={wx} y="81" width="46" height="31" rx="5" stroke="rgba(255,255,255,0.22)" strokeWidth="0.9" />
-                        </g>
-                      );
-                    })}
-
-                    <rect x={coach.x + 306} y="75" width="28" height="72" rx="3" fill="#E6EEFF" stroke="#B2C4E8" strokeWidth="1" />
-                    <rect x={coach.x + 314} y="82" width="12" height="30" rx="3" fill="url(#vbGlassGrad)" />
-                    <line x1={coach.x + 320} y1="75" x2={coach.x + 320} y2="147" stroke="#9AAED8" strokeWidth="0.9" />
-                  </g>
-                );
-              })}
-
-              {/* Vestibule before Lead Coach */}
-              <rect x="1103" y="70" width="22" height="80" fill="#1F2847" />
-              <line x1="1108" y1="70" x2="1108" y2="150" stroke="#364470" strokeWidth="2" />
-              <line x1="1114" y1="70" x2="1114" y2="150" stroke="#364470" strokeWidth="2" />
-              <line x1="1120" y1="70" x2="1120" y2="150" stroke="#364470" strokeWidth="2" />
-              <rect x="1103" y="143" width="22" height="6" fill="#141A30" />
-
-              {/* === LEAD COACH (Coach 1 — Aerodynamic Nose) === */}
-              <rect x="1178" y="52" width="118" height="9" rx="4" fill="#E3ECFF" stroke="#B7C8EB" strokeWidth="1" />
-              <rect x="1200" y="55" width="22" height="3" rx="1.5" fill="#9BB0DB" />
-              <rect x="1230" y="55" width="22" height="3" rx="1.5" fill="#9BB0DB" />
-              <rect x="1260" y="55" width="22" height="3" rx="1.5" fill="#9BB0DB" />
-
-              <g clipPath="url(#clipLeadCoach)">
-                <path
-                  d="M1134 60 H1358 C1426 60 1488 90 1538 130 Q1554 142 1548 151 Q1542 156 1518 156 H1134 Q1124 156 1124 146 V70 Q1124 60 1134 60 Z"
-                  fill="url(#vbBodyGrad)"
+              {/* Subtle headlight star-glint centered directly on the measured LED lens (78.67%, 47.2%) */}
+              <g className="vb-headlight-flare" filter="url(#vbGlowSoft)">
+                <circle
+                  cx={TRAIN_X + TRAIN_W * 0.7867}
+                  cy={TRAIN_Y + TRAIN_H * 0.472}
+                  r="13"
+                  fill="#D6ECFF"
+                  opacity="0.52"
                 />
-                <path d="M1124 60 H1378 L1370 68 H1124 Z" fill="#1F48C7" />
-                <rect x="1124" y="77" width="262" height="39" fill="#1E2C52" />
-                <path d="M1124 124 H1404 L1482 144 H1124 Z" fill="url(#vbBlueGrad)" />
-                <path
-                  d="M1418 68 C1466 80 1512 108 1556 146 L1492 158 C1462 132 1430 112 1398 106 Z"
-                  fill="url(#vbBlueGrad)"
+                <circle
+                  cx={TRAIN_X + TRAIN_W * 0.7867}
+                  cy={TRAIN_Y + TRAIN_H * 0.472}
+                  r="5.5"
+                  fill="#FFFFFF"
                 />
-                <path
-                  d="M1124 121 H1404 C1430 121 1458 112 1484 94"
-                  stroke="url(#vbSaffronGrad)"
-                  strokeWidth="3"
-                  fill="none"
-                />
-                <rect x="1124" y="144" width="430" height="14" fill="url(#vbSkirtGrad)" />
-                <path d="M1506 144 L1552 146 L1544 160 H1498 Z" fill="#162A6E" />
               </g>
-              <path
-                d="M1134 60 H1358 C1426 60 1488 90 1538 130 Q1554 142 1548 151 Q1542 156 1518 156 H1134 Q1124 156 1124 146 V70 Q1124 60 1134 60 Z"
-                stroke="rgba(255,255,255,0.88)"
-                strokeWidth="1.25"
+            </g>
+
+            {/* Front foreground highlight glint sweeping past the lower track rail */}
+            <line
+              className="vb-foreground-glint"
+              x1={VP_X}
+              y1={VP_Y}
+              x2="2150"
+              y2="780.7"
+              stroke="#FFFFFF"
+              strokeWidth="2.4"
+              strokeOpacity="0.9"
+              strokeLinecap="round"
+              filter="url(#vbGlowSoft)"
+            />
+          </svg>
+
+          {/* Glossy translucent soap bubbles floating delicately around the ring */}
+          <div className="vb-bubbles-layer">
+            {SCENE_BUBBLES.map((b) => (
+              <span
+                key={b.id}
+                className="vb-bubble"
+                style={{
+                  left: b.x,
+                  top: b.y,
+                  width: b.size,
+                  height: b.size,
+                  animationDelay: b.delay,
+                  animationDuration: b.dur,
+                }}
               />
-
-              <rect x="1138" y="75" width="28" height="72" rx="3" fill="#E6EEFF" stroke="#B2C4E8" strokeWidth="1" />
-              <rect x="1146" y="82" width="12" height="30" rx="3" fill="url(#vbGlassGrad)" />
-              <line x1="1152" y1="75" x2="1152" y2="147" stroke="#9AAED8" strokeWidth="0.9" />
-
-              {[1178, 1234, 1290].map((wx) => (
-                <g key={`c1w-${wx}`}>
-                  <rect x={wx} y="81" width="46" height="31" rx="5" fill="url(#vbGlassGrad)" />
-                  <path d={`M${wx + 4} 111 L${wx + 18} 82 H${wx + 28} L${wx + 14} 111 Z`} fill="url(#vbSheenGrad)" />
-                  <rect x={wx} y="81" width="46" height="31" rx="5" stroke="rgba(255,255,255,0.22)" strokeWidth="0.9" />
-                </g>
-              ))}
-
-              <path
-                d="M1350 79 H1376 L1390 110 H1350 Z"
-                fill="url(#vbGlassGrad)"
-                stroke="rgba(255,255,255,0.25)"
-                strokeWidth="0.9"
-              />
-              <path d="M1354 109 L1364 80 H1372 L1362 109 Z" fill="url(#vbSheenGrad)" />
-
-              <path
-                d="M1384 71 C1422 73 1458 90 1488 114 L1424 114 C1408 114 1394 104 1386 88 Z"
-                fill="url(#vbGlassGrad)"
-                stroke="rgba(255,255,255,0.34)"
-                strokeWidth="1"
-              />
-              <path
-                d="M1398 76 C1418 80 1436 90 1450 104 L1434 104 C1422 92 1406 84 1392 80 Z"
-                fill="url(#vbSheenGrad)"
-              />
-              <line x1="1444" y1="112" x2="1416" y2="82" stroke="#080D1C" strokeWidth="2.2" strokeLinecap="round" />
-
-              <text
-                x="1348"
-                y="134"
-                fill="#FFFFFF"
-                fontSize="8"
-                fontWeight="700"
-                fontFamily="JetBrains Mono, monospace"
-                letterSpacing="0.8"
-              >
-                IR 22436
-              </text>
-
-              <g filter="url(#vbLightGlow)">
-                <ellipse cx="1518" cy="133" rx="10" ry="4.5" transform="rotate(18 1518 133)" fill="#FFFFFF" />
-                <ellipse cx="1518" cy="133" rx="5.5" ry="2.2" transform="rotate(18 1518 133)" fill="#FFF7D6" />
-                <path d="M1492 119 L1528 131" stroke="#E8F3FF" strokeWidth="2.2" strokeLinecap="round" />
-              </g>
-
-              <rect x="1534" y="148" width="14" height="3.5" rx="1.5" fill="#9EB0D8" />
-
-              {/* === BOGIES & ROTATING WHEELS (8 bogies / 16 wheels across 4 coaches) === */}
-              {[86, 266, 452, 632, 818, 998, 1176, 1382].map((bx) => (
-                <g key={`bogie-${bx}`}>
-                  <rect x={bx - 8} y="152" width="76" height="12" rx="4" fill="#273152" />
-                  <rect x={bx + 12} y="155" width="36" height="6" rx="2" fill="#3D4C78" />
-                  {[bx + 10, bx + 50].map((cx) => (
-                    <g key={`wheel-${cx}`} className="vb-wheel" style={{ transformOrigin: `${cx}px 168px` }}>
-                      <circle cx={cx} cy="168" r="12" fill="url(#vbWheelGrad)" stroke="#161C30" strokeWidth="2" />
-                      <circle cx={cx} cy="168" r="5" fill="#D2DDF7" />
-                      <line x1={cx - 8} y1="168" x2={cx + 8} y2="168" stroke="#1E2744" strokeWidth="1.8" />
-                      <line x1={cx} y1="160" x2={cx} y2="176" stroke="#1E2744" strokeWidth="1.8" />
-                    </g>
-                  ))}
-                </g>
-              ))}
-            </svg>
+            ))}
           </div>
-        </div>
-
-        {/* Animated railway track & sleepers */}
-        <div className="vb-railbed">
-          <div className="vb-rail__steel" />
-          <div className="vb-rail__sleepers" />
         </div>
       </div>
 
-      {/* Bottom glass card UI */}
+      {/* Preserved Bottom Glass Card UI */}
       <footer className="vb-loader__bottom">
         <div className="vb-loader__title-row">
           <h2 className="vb-loader__title">INDIAN RAILWAYS</h2>
           <p className="vb-loader__subtitle mono">
-            {isPaused ? 'INTERACTIVE PREVIEW' : `INITIALIZING OFFLINE TELEMETRY • ${Math.round(progress)}%`}
+            {isPaused
+              ? 'INTERACTIVE PREVIEW'
+              : `INITIALIZING OFFLINE TELEMETRY • ${Math.round(progress)}%`}
           </p>
         </div>
 
