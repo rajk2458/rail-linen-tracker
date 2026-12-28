@@ -317,14 +317,15 @@
   font-weight: 700;
   padding: 6px 13px;
   border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.76);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 3px 10px rgba(34, 42, 108, 0.08);
   transition: all 0.14s ease;
 }
 
 .filter-pill:hover {
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--text-primary);
 }
 
@@ -346,8 +347,8 @@
   text-align: left;
   padding: 13px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.42);
-  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -358,7 +359,7 @@
 
 .berth-card:hover {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.64);
+  background: rgba(255, 255, 255, 0.88);
   box-shadow: var(--shadow-orb);
 }
 
