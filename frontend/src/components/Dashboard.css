@@ -31,17 +31,18 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--accent-coral);
-  margin-bottom: 2px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent-violet);
+  margin-bottom: 4px;
 }
 
 .dash__title {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.8vw, 2rem);
-  font-weight: 700;
+  font-size: clamp(1.62rem, 3.2vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.12;
   letter-spacing: -0.025em;
   color: var(--text-primary);
 }
@@ -79,6 +80,7 @@
   gap: 8px;
   font-family: var(--font-display);
   font-size: 1.05rem;
+  font-weight: 800;
   color: var(--text-primary);
 }
 
@@ -110,34 +112,45 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #ffffff;
-  box-shadow: var(--shadow-orb);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
 }
 
 .kpi-card__orb.is-blue {
-  color: var(--accent-cobalt);
+  color: #2563eb;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #dbeafe 68%, #bfdbfe 100%);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.96);
 }
 .kpi-card__orb.is-warn {
-  color: var(--status-warn);
+  color: #ea580c;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #ffedd5 68%, #fed7aa 100%);
+  box-shadow: 0 6px 14px rgba(234, 88, 12, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.96);
 }
 .kpi-card__orb.is-ok {
-  color: var(--status-ok);
+  color: #059669;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #d1fae5 68%, #a7f3d0 100%);
+  box-shadow: 0 6px 14px rgba(5, 150, 105, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.96);
 }
 .kpi-card__orb.is-danger {
-  color: var(--accent-coral);
+  color: #7c3aed;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #ede9fe 68%, #ddd6fe 100%);
+  box-shadow: 0 6px 14px rgba(124, 58, 237, 0.22), inset 0 2px 3px rgba(255, 255, 255, 0.96);
 }
 
 .kpi-card__val {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.65rem;
-  font-weight: 700;
-  line-height: 1.05;
+  font-size: 1.42rem;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .kpi-card__label {
-  font-size: 0.76rem;
+  display: block;
+  margin-top: 2px;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -759,15 +772,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .kpi-card {
-    padding: 13px 12px;
-    gap: 10px;
+    padding: 13px 11px;
+    gap: 9px;
   }
   .kpi-card__orb {
     width: 36px;
     height: 36px;
   }
   .kpi-card__val {
-    font-size: 1.4rem;
+    font-size: 1.08rem;
+    white-space: nowrap;
+  }
+  .kpi-card__label {
+    font-size: 0.67rem;
   }
   .berth-card {
     padding: 11px;
