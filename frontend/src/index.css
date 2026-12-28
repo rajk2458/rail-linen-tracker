@@ -8,48 +8,58 @@
   --bg-canvas: #96a0eb;
   --bg-gradient: linear-gradient(135deg, #8794e8 0%, #9fa3ee 48%, #c3c4f8 100%);
 
-  /* Frosted Glass Surfaces */
-  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.22) 100%);
-  --glass-bg-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.36) 100%);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.26);
-  --glass-white: rgba(255, 255, 255, 0.88);
-  --glass-blur: blur(26px) saturate(165%);
-  --glass-blur-sm: blur(16px) saturate(150%);
+  /* Frosted Colorful Neumorphism Surfaces */
+  --glass-bg: linear-gradient(145deg, rgba(247, 248, 255, 0.74) 0%, rgba(236, 238, 255, 0.56) 100%);
+  --glass-bg-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 241, 255, 0.7) 100%);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.36);
+  --glass-white: rgba(255, 255, 255, 0.9);
+  --glass-blur: blur(26px) saturate(168%);
+  --glass-blur-sm: blur(16px) saturate(155%);
 
   /* Borders & Specular Highlights */
-  --border-glass: rgba(255, 255, 255, 0.58);
-  --border-glass-soft: rgba(255, 255, 255, 0.36);
-  --border-dark-soft: rgba(29, 36, 77, 0.1);
+  --border-glass: rgba(255, 255, 255, 0.86);
+  --border-glass-soft: rgba(255, 255, 255, 0.54);
+  --border-dark-soft: rgba(27, 26, 75, 0.1);
 
-  /* High-Contrast Indigo Typography */
-  --text-primary: #171c3d;
-  --text-secondary: #39416e;
-  --text-muted: #555e8a;
+  /* Style #5 High-Contrast Indigo-Navy Typography */
+  --text-primary: #1b1a4b;
+  --text-secondary: #43416b;
+  --text-muted: #5e5a88;
   --text-on-accent: #ffffff;
 
-  /* Brand Accents — Echoing reference coral play button & Vande Bharat cobalt */
+  /* Brand Accents — Colorful Neumorphism palette (Blue, Violet, Amber, Emerald + Coral) */
   --accent-coral: #ff542e;
   --accent-coral-hover: #ff6947;
   --accent-coral-soft: rgba(255, 84, 46, 0.16);
-  --accent-cobalt: #3c62f5;
-  --accent-cobalt-soft: rgba(60, 98, 245, 0.15);
+  --accent-cobalt: #2563eb;
+  --accent-cobalt-soft: rgba(59, 130, 246, 0.16);
+  --accent-violet: #6d28d9;
+  --accent-violet-soft: rgba(196, 181, 253, 0.58);
   --accent-rose: #e666a9;
 
-  /* Semantic Status Colors (readable on light frosted glass) */
+  /* Semantic Status Colors */
   --status-ok: #059669;
   --status-ok-soft: rgba(16, 185, 129, 0.18);
   --status-ok-text: #046c4e;
-  --status-warn: #d97706;
-  --status-warn-soft: rgba(245, 158, 11, 0.22);
-  --status-warn-text: #92400e;
-  --status-danger: #dc2626;
-  --status-danger-soft: rgba(239, 68, 68, 0.18);
-  --status-danger-text: #991b1b;
+  --status-warn: #ea580c;
+  --status-warn-soft: rgba(249, 115, 22, 0.18);
+  --status-warn-text: #9a3412;
+  --status-danger: #7c3aed;
+  --status-danger-soft: rgba(139, 92, 246, 0.18);
+  --status-danger-text: #5b21b6;
 
-  /* Floating Glass Shadows */
-  --shadow-glass: 0 22px 54px rgba(42, 48, 122, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  --shadow-glass-sm: 0 10px 26px rgba(42, 48, 122, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-  --shadow-orb: 0 8px 20px rgba(42, 48, 122, 0.16);
+  /* Soft Dual Neumorphic Shadows */
+  --shadow-glass:
+    0 18px 42px rgba(45, 42, 120, 0.16),
+    inset 0 2px 2px rgba(255, 255, 255, 0.94),
+    inset 0 -2px 6px rgba(139, 132, 232, 0.12);
+  --shadow-glass-sm:
+    0 10px 24px rgba(45, 42, 120, 0.13),
+    inset 0 2px 2px rgba(255, 255, 255, 0.92),
+    inset 0 -2px 5px rgba(139, 132, 232, 0.11);
+  --shadow-orb:
+    0 8px 18px rgba(45, 42, 120, 0.14),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95);
   --shadow-coral: 0 10px 24px rgba(255, 84, 46, 0.34);
 
   /* Radii */
@@ -59,9 +69,9 @@
   --radius-xl: 30px;
   --radius-pill: 999px;
 
-  /* Fonts */
+  /* Fonts — Rounded bold geometric Plus Jakarta Sans for Style #5 */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Layout */
@@ -254,8 +264,10 @@ a {
 }
 
 .badge-blue {
-  background: var(--accent-cobalt-soft);
-  color: #1e3a8a;
+  background: var(--accent-violet-soft);
+  color: #4c1d95;
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .badge-neutral {
