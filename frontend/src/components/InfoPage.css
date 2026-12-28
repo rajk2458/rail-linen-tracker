@@ -69,11 +69,11 @@
 
 .roi-pill.is-highlight {
   background: var(--glass-bg-strong);
-  border-color: rgba(255, 84, 46, 0.48);
+  border-color: rgba(124, 58, 237, 0.44);
 }
 
 .roi-pill.is-highlight strong {
-  color: var(--accent-coral);
+  color: var(--accent-violet);
 }
 
 @media (max-width: 780px) {
